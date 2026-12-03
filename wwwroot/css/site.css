@@ -8,24 +8,17 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* Menü çubuğunun rengi (klinik yeşili) */
+.bg-klinik {
+  background-color: #1f6f50;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+/* Ana sayfadaki karşılama kutusu */
+.karsilama {
+  background-color: #e8f5ee;
+  border: 1px solid #cfe8da;
 }
 
-body {
-  margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.btn:focus, .btn:active:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #198754;
 }
