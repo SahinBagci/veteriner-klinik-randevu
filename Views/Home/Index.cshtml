@@ -2,7 +2,7 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<!-- Karşılama bölümü -->
+@* Karşılama bölümü *@
 <section class="p-5 mb-4 rounded-3 karsilama">
     <h1 class="display-5 fw-bold">Dostlarınız emin ellerde</h1>
     <p class="lead col-lg-8">
@@ -11,10 +11,13 @@
         randevunuzu birkaç adımda alın.
     </p>
     <a class="btn btn-success btn-lg me-2" href="~/Randevu/Al">Randevu Al</a>
-    <a class="btn btn-outline-success btn-lg" href="~/Account/Register">Kayıt Ol</a>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-outline-success btn-lg" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+    }
 </section>
 
-<!-- Tanıtım kartları -->
+@* Tanıtım kartları *@
 <div class="row g-4">
     <div class="col-md-4">
         <div class="card h-100 shadow-sm">
