@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,11 +11,62 @@ var baglantiDizesi = builder.Configuration.GetConnectionString("DefaultConnectio
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(baglantiDizesi));
 
-// Identity yapılandırması (AddIdentity, roller, parola kuralları) 4 Aralık'ta Kişi B tarafından eklenecek.
+// Identity: kullanıcılar Kullanici, roller IdentityRole; tablolar ApplicationDbContext'te.
+// AddDefaultIdentity yerine AddIdentity: rolleri de içerir, hazır Razor sayfalarını getirmez.
+builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
+{
+    // Seed Admin parolası "sau" (3 karakter) olduğu için kurallar gevşetildi.
+    options.Password.RequiredLength = 3;
+    options.Password.RequireDigit = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+
+    // E-posta onayı yok; aynı e-postayla ikinci hesap açılamaz.
+    options.SignIn.RequireConfirmedAccount = false;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Giriş çerezi ayarları.
+// Varsayılan davranış: girişsiz istek giriş sayfasına 302 ile yönlendirilir.
+// /api ve /mcp istekleri tarayıcıdan gelmediği için yönlendirme yerine 401/403 döner.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (ApiVeyaMcpIstegi(context.Request))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (ApiVeyaMcpIstegi(context.Request))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Açılışta veritabanı kurulumu: bekleyen migration'lar uygulanır, ardından roller,
+// Admin hesapları ve demo veri eklenir. Repo klonlanıp çalıştırılınca veritabanı kendiliğinden oluşur.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+    await SeedData.BaslatAsync(scope.ServiceProvider);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -26,6 +79,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// Önce kimlik doğrulama (kim?), sonra yetkilendirme (izni var mı?).
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -37,3 +92,7 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+// İstek yolu /api veya /mcp ile başlıyorsa true.
+static bool ApiVeyaMcpIstegi(HttpRequest istek) =>
+    istek.Path.StartsWithSegments("/api") || istek.Path.StartsWithSegments("/mcp");
