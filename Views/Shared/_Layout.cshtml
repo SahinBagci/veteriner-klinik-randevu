@@ -27,7 +27,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" href="~/EvcilHayvan">Hayvanlarım</a>
+                                <a class="nav-link" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="~/Randevu">Randevularım</a>
