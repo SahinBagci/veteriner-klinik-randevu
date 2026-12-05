@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
@@ -70,6 +72,7 @@ builder.Services.AddControllersWithViews(options =>
 // Scoped: her HTTP isteği için bir örnek oluşur (DbContext de böyle çalışır).
 builder.Services.AddScoped<VeterinerKlinik.Services.IKlinikService, VeterinerKlinik.Services.KlinikService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IHizmetService, VeterinerKlinik.Services.HizmetService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IEvcilHayvanService, VeterinerKlinik.Services.EvcilHayvanService>();
 
 var app = builder.Build();
 
@@ -91,6 +94,18 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Uygulama her bilgisayarda tr-TR kültürüyle çalışır: "4,5" sayı olarak okunur, tarih ve para
+// Türkçe biçimde yazılır. Desteklenen tek kültür tr-TR olduğu için tarayıcı dili bunu değiştirmez.
+// Routing'den önce gelmeli; kültür, istek controller'a ulaşmadan ayarlanır.
+var turkce = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkce),
+    SupportedCultures = new List<CultureInfo> { turkce },
+    SupportedUICultures = new List<CultureInfo> { turkce }
+});
+
 app.UseRouting();
 
 // Önce kimlik doğrulama (kim?), sonra yetkilendirme (izni var mı?).
