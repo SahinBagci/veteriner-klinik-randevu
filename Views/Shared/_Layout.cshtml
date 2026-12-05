@@ -36,6 +36,12 @@
                                 <a class="nav-link" href="~/Randevu/Al">Randevu Al</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-area="Admin" asp-controller="Home" asp-action="Index">Admin Paneli</a>
+                            </li>
+                        }
                     </ul>
 
                     @* Sağ taraf: girişsiz kullanıcıya Giriş/Kayıt, giriş yapmışa e-posta ve Çıkış *@

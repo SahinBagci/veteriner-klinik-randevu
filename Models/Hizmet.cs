@@ -8,6 +8,8 @@ public class Hizmet
 {
     public int Id { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Bir klinik seçin.")]
+    [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
     public Klinik? Klinik { get; set; }
 
