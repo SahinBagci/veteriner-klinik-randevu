@@ -55,7 +55,21 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // ASP.NET'in hazır doğrulama mesajları İngilizce; formlarda Türkçe görünsün diye değiştirilir.
+    // Örnek: süre alanına "abc" yazılırsa "The field ... must be a number." yerine bu mesaj çıkar.
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} alanına bir sayı girin.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
+    mesajlar.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı zorunludur.");
+    mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+});
+
+// Servis katmanı: iş kuralları burada. MVC, API ve MCP aynı servisleri kullanır.
+// Scoped: her HTTP isteği için bir örnek oluşur (DbContext de böyle çalışır).
+builder.Services.AddScoped<VeterinerKlinik.Services.IKlinikService, VeterinerKlinik.Services.KlinikService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IHizmetService, VeterinerKlinik.Services.HizmetService>();
 
 var app = builder.Build();
 
@@ -84,6 +98,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Admin paneli gibi alanlar (Areas) için: /Admin/Klinik/Edit/3
+// Bu kural varsayılan kuraldan önce gelmeli, yoksa "Admin" bir controller adı sanılır.
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

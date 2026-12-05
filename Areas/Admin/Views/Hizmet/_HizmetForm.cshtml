@@ -1,0 +1,37 @@
+@* Ekleme ve düzenleme formlarının ortak alanları. *@
+@model Hizmet
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="KlinikId" class="form-label">Klinik</label>
+    <select asp-for="KlinikId" class="form-select" asp-items="ViewBag.Klinikler">
+        <option value="">-- Klinik seçin --</option>
+    </select>
+    <span asp-validation-for="KlinikId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" placeholder="Muayene, Aşı, Kısırlaştırma..." />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="SureDakika" class="form-label"></label>
+        <input asp-for="SureDakika" class="form-control" />
+        <span asp-validation-for="SureDakika" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ucret" class="form-label"></label>
+        <input asp-for="Ucret" class="form-control" placeholder="450,00" />
+        <span asp-validation-for="Ucret" class="text-danger"></span>
+    </div>
+</div>

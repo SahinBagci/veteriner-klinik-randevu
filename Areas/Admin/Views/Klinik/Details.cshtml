@@ -1,0 +1,85 @@
+@model Klinik
+@{
+    ViewData["Title"] = Model.Ad;
+    // Çalışma saatleri pazartesiden pazara, sonra saate göre sıralanır.
+    var saatler = Model.CalismaSaatleri
+        .OrderBy(c => Gunler.SiraNo(c.Gun))
+        .ThenBy(c => c.Baslangic)
+        .ToList();
+}
+
+<h2 class="mb-1">@Model.Ad</h2>
+<p class="text-muted">@Model.Adres · @Model.Telefon</p>
+
+<partial name="_Mesajlar" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h4>Çalışma Saatleri</h4>
+        @if (saatler.Count == 0)
+        {
+            <div class="alert alert-info">Henüz çalışma saati eklenmemiş.</div>
+        }
+        else
+        {
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Açılış</th>
+                        <th>Kapanış</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var saat in saatler)
+                    {
+                        <tr>
+                            <td>@Gunler.Ad(saat.Gun)</td>
+                            <td>@saat.Baslangic.ToString("HH:mm")</td>
+                            <td>@saat.Bitis.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <form asp-action="CalismaSaatiSil" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@saat.Id" />
+                                    <input type="hidden" name="klinikId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Çalışma Saati Ekle</h5>
+                <form asp-action="CalismaSaatiEkle" method="post">
+                    <input type="hidden" name="KlinikId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="Gun" class="form-label">Gün</label>
+                        <select id="Gun" name="Gun" class="form-select" asp-items="Gunler.SecimListesi()"></select>
+                    </div>
+                    <div class="row">
+                        <div class="col mb-3">
+                            <label for="Baslangic" class="form-label">Açılış</label>
+                            <input id="Baslangic" name="Baslangic" type="time" class="form-control" value="09:00" required />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="Bitis" class="form-label">Kapanış</label>
+                            <input id="Bitis" name="Bitis" type="time" class="form-control" value="18:00" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index">&larr; Klinikler</a>
+</div>
