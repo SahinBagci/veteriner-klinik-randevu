@@ -1,0 +1,10 @@
+@* Ekleme ve düzenleme formlarının ortak alanı. *@
+@model Uzmanlik
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" placeholder="Küçük Hayvan, Egzotik, Cerrahi..." />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>

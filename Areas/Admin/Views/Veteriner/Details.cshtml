@@ -1,0 +1,117 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    // Listeler pazartesiden pazara, sonra saate göre sıralanır.
+    var musaitlikler = Model.Musaitlikler
+        .OrderBy(m => Gunler.SiraNo(m.Gun))
+        .ThenBy(m => m.Baslangic)
+        .ToList();
+    var klinikSaatleri = Model.Klinik!.CalismaSaatleri
+        .OrderBy(c => Gunler.SiraNo(c.Gun))
+        .ThenBy(c => c.Baslangic)
+        .ToList();
+}
+
+<h2 class="mb-1">@Model.AdSoyad</h2>
+<p class="text-muted mb-2">@Model.Klinik.Ad · @Model.Telefon · @(Model.Kullanici?.Email ?? "giriş hesabı yok")</p>
+<p class="mb-1">
+    <strong>Uzmanlıklar:</strong>
+    @if (Model.VeterinerUzmanliklari.Count == 0) { <span class="text-muted">-</span> }
+    @foreach (var vu in Model.VeterinerUzmanliklari.OrderBy(x => x.Uzmanlik!.Ad))
+    {
+        <span class="badge text-bg-secondary">@vu.Uzmanlik!.Ad</span>
+    }
+</p>
+<p>
+    <strong>Hizmetler:</strong>
+    @(Model.VeterinerHizmetleri.Count == 0 ? "-" : string.Join(", ", Model.VeterinerHizmetleri.Select(vh => vh.Hizmet!.Ad).OrderBy(a => a)))
+</p>
+
+<partial name="_Mesajlar" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h4>Müsaitlik Saatleri</h4>
+        <p class="small text-muted">Randevular yalnızca bu aralıkların içine alınabilir.</p>
+        @if (musaitlikler.Count == 0)
+        {
+            <div class="alert alert-info">Henüz müsaitlik eklenmemiş; bu veterinere randevu alınamaz.</div>
+        }
+        else
+        {
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var musaitlik in musaitlikler)
+                    {
+                        <tr>
+                            <td>@Gunler.Ad(musaitlik.Gun)</td>
+                            <td>@musaitlik.Baslangic.ToString("HH:mm")</td>
+                            <td>@musaitlik.Bitis.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@musaitlik.Id" />
+                                    <input type="hidden" name="veterinerId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Müsaitlik Ekle</h5>
+                <form asp-action="MusaitlikEkle" method="post">
+                    <input type="hidden" name="VeterinerId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="Gun" class="form-label">Gün</label>
+                        <select id="Gun" name="Gun" class="form-select" asp-items="Gunler.SecimListesi()"></select>
+                    </div>
+                    <div class="row">
+                        <div class="col mb-3">
+                            <label for="Baslangic" class="form-label">Başlangıç</label>
+                            <input id="Baslangic" name="Baslangic" type="time" class="form-control" value="09:00" required />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="Bitis" class="form-label">Bitiş</label>
+                            <input id="Bitis" name="Bitis" type="time" class="form-control" value="17:00" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Ekle</button>
+                </form>
+            </div>
+        </div>
+
+        @* Müsaitlik kliniğin çalışma saatleri içinde olmalı; yönetici hatırlasın diye gösterilir. *@
+        <div class="card">
+            <div class="card-body small">
+                <h6 class="card-title">Kliniğin Çalışma Saatleri</h6>
+                @if (klinikSaatleri.Count == 0)
+                {
+                    <div class="text-muted">Klinik için çalışma saati girilmemiş.</div>
+                }
+                @foreach (var saat in klinikSaatleri)
+                {
+                    <div>@Gunler.Ad(saat.Gun): @saat.Baslangic.ToString("HH:mm") - @saat.Bitis.ToString("HH:mm")</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="Index">&larr; Veterinerler</a>
+</div>

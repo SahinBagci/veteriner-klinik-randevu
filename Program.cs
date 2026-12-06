@@ -30,6 +30,11 @@ builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// Giriş çerezi her istekte veritabanındaki hesapla karşılaştırılır (varsayılan: 30 dakikada bir).
+// Admin bir veterineri silerse ya da e-postasını/parolasını değiştirirse açık oturumu hemen kapanır.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.Zero);
+
 // Giriş çerezi ayarları.
 // Varsayılan davranış: girişsiz istek giriş sayfasına 302 ile yönlendirilir.
 // /api ve /mcp istekleri tarayıcıdan gelmediği için yönlendirme yerine 401/403 döner.
@@ -64,8 +69,13 @@ builder.Services.AddControllersWithViews(options =>
     var mesajlar = options.ModelBindingMessageProvider;
     mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} alanına bir sayı girin.");
     mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
-    mesajlar.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı zorunludur.");
+    // Bu mesaja alan adı değil girilen değer gelir; o yüzden alan adı kullanılmaz.
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
     mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+
+    // Ondalık sayılar (ücret, kilo) Türkçe biçime göre okunur: "450,50" geçerli, "450.50" geçersiz.
+    // Listenin başına eklenir ki MVC'nin varsayılan sayı okuyucusundan önce çalışsın.
+    options.ModelBinderProviders.Insert(0, new VeterinerKlinik.ModelBinders.TurkceDecimalBinderProvider());
 });
 
 // Servis katmanı: iş kuralları burada. MVC, API ve MCP aynı servisleri kullanır.
@@ -73,6 +83,8 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddScoped<VeterinerKlinik.Services.IKlinikService, VeterinerKlinik.Services.KlinikService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IHizmetService, VeterinerKlinik.Services.HizmetService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IEvcilHayvanService, VeterinerKlinik.Services.EvcilHayvanService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IUzmanlikService, VeterinerKlinik.Services.UzmanlikService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IVeterinerService, VeterinerKlinik.Services.VeterinerService>();
 
 var app = builder.Build();
 

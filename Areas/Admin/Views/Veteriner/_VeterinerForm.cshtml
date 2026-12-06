@@ -1,0 +1,83 @@
+@* Ekleme ve düzenleme formlarının ortak alanları. *@
+@model VeterinerFormViewModel
+@{
+    bool yeniKayit = Model.Id == 0;
+    var uzmanliklar = (List<Uzmanlik>)ViewBag.Uzmanliklar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="KlinikId" class="form-label"></label>
+    <select asp-for="KlinikId" class="form-select" asp-items="ViewBag.Klinikler">
+        <option value="">-- Klinik seçin --</option>
+    </select>
+    <span asp-validation-for="KlinikId" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" placeholder="Dr. Ad Soyad" />
+        <span asp-validation-for="AdSoyad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" placeholder="0532 000 00 00" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Parola" class="form-label"></label>
+        @if (yeniKayit)
+        {
+            @* Eklemede parola zorunlu: tarayıcı tarafı kuralı burada, sunucu tarafı controller'da. *@
+            <input asp-for="Parola" class="form-control" autocomplete="new-password" data-val-required="Parola zorunludur." />
+        }
+        else
+        {
+            <input asp-for="Parola" class="form-control" autocomplete="new-password" placeholder="Değiştirmek için yeni parola girin" />
+            <div class="form-text">Boş bırakılırsa parola değişmez.</div>
+        }
+        <span asp-validation-for="Parola" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-3">
+        <label class="form-label d-block">Uzmanlıklar</label>
+        @if (uzmanliklar.Count == 0)
+        {
+            <div class="text-muted small">Önce uzmanlık ekleyin.</div>
+        }
+        @foreach (var uzmanlik in uzmanliklar)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@uzmanlik.Id"
+                       id="uzmanlik-@uzmanlik.Id" checked="@Model.UzmanlikIdleri.Contains(uzmanlik.Id)" />
+                <label class="form-check-label" for="uzmanlik-@uzmanlik.Id">@uzmanlik.Ad</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-7 mb-3">
+        <label class="form-label d-block">Verebildiği Hizmetler</label>
+        <div id="hizmet-uyari" class="text-muted small">Hizmetleri görmek için klinik seçin.</div>
+        @* Her hizmet kendi kliniğinin id'sini taşır; seçili kliniğe ait olmayanlar JavaScript ile gizlenir. *@
+        @foreach (var hizmet in hizmetler)
+        {
+            <div class="form-check hizmet-secenek" data-klinik="@hizmet.KlinikId">
+                <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@hizmet.Id"
+                       id="hizmet-@hizmet.Id" checked="@Model.HizmetIdleri.Contains(hizmet.Id)" />
+                <label class="form-check-label" for="hizmet-@hizmet.Id">@hizmet.Ad (@hizmet.SureDakika dk)</label>
+            </div>
+        }
+    </div>
+</div>
