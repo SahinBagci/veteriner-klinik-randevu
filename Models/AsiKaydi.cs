@@ -14,6 +14,8 @@ public class AsiKaydi
     [Display(Name = "Aşı Adı")]
     public string AsiAdi { get; set; } = string.Empty;
 
+    // [Required] mesajı açıkça verilir; verilmezse tarih alanında İngilizce "The ... field is required." çıkar.
+    [Required(ErrorMessage = "Yapıldığı tarih zorunludur.")]
     [Display(Name = "Yapıldığı Tarih")]
     public DateOnly YapildigiTarih { get; set; }
 
