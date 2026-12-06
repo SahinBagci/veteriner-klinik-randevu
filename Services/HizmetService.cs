@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
@@ -56,6 +55,10 @@ public class HizmetService : IHizmetService
         if (mevcut.KlinikId != hizmet.KlinikId && await _db.Randevular.AnyAsync(r => r.HizmetId == mevcut.Id))
             return IslemSonucu.Basarisiz("Bu hizmete ait randevular var; hizmet başka kliniğe taşınamaz.");
 
+        // Veteriner yalnızca kendi kliniğinin hizmetlerini verebilir; taşınırsa bu kural bozulurdu.
+        if (mevcut.KlinikId != hizmet.KlinikId && await _db.VeterinerHizmetleri.AnyAsync(vh => vh.HizmetId == mevcut.Id))
+            return IslemSonucu.Basarisiz("Bu hizmeti veren veterinerler var; hizmet başka kliniğe taşınamaz.");
+
         // Fiyat veya süre değişse bile eski randevular etkilenmez:
         // randevu, oluşturulduğu andaki süre ve ücreti kendi üzerinde saklar.
         mevcut.KlinikId = hizmet.KlinikId;
@@ -89,16 +92,13 @@ public class HizmetService : IHizmetService
             return "Geçerli bir klinik seçin.";
 
         // Aynı klinikte aynı adlı iki hizmet olmasın (güncellenen kaydın kendisi hariç).
-        // Büyük/küçük harf fark etmez: "Aşı", "aşı" ve "AŞI" aynı sayılır.
-        // SQLite Türkçe harfleri (ı, İ, ş...) doğru küçültemediği için karşılaştırma C# tarafında yapılır.
+        // Büyük/küçük harf fark etmez: "Aşı", "aşı" ve "AŞI" aynı sayılır (TurkceMetin).
         string ad = hizmet.Ad.Trim();
         var digerAdlar = await _db.Hizmetler
             .Where(h => h.KlinikId == hizmet.KlinikId && h.Id != hizmet.Id)
             .Select(h => h.Ad)
             .ToListAsync();
-        var turkce = new CultureInfo("tr-TR");
-        bool ayniAdVar = digerAdlar.Any(a => string.Compare(a, ad, turkce, CompareOptions.IgnoreCase) == 0);
-        if (ayniAdVar)
+        if (digerAdlar.Any(a => TurkceMetin.AyniMi(a, ad)))
             return "Bu klinikte aynı adlı bir hizmet zaten var.";
 
         hizmet.Ad = ad;

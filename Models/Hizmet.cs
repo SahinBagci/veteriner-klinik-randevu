@@ -8,6 +8,8 @@ public class Hizmet
 {
     public int Id { get; set; }
 
+    // [Required] mesajı açıkça verilir; verilmezse sayısal alanlarda İngilizce "The ... field is required." çıkar.
+    [Required(ErrorMessage = "Bir klinik seçin.")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir klinik seçin.")]
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
@@ -22,10 +24,12 @@ public class Hizmet
     [Display(Name = "Açıklama")]
     public string? Aciklama { get; set; }
 
-    [Range(5, 480, ErrorMessage = "Süre 5 ile 480 dakika arasında olmalıdır.")]
+    [Required(ErrorMessage = "Süre zorunludur.")]
+    [Range(5, 480,ErrorMessage = "Süre 5 ile 480 dakika arasında olmalıdır.")]
     [Display(Name = "Süre (dakika)")]
     public int SureDakika { get; set; }
 
+    [Required(ErrorMessage = "Ücret zorunludur.")]
     [Range(typeof(decimal), "0", "100000", ErrorMessage = "Ücret 0 ile 100.000 arasında olmalıdır.",
         ParseLimitsInInvariantCulture = true)]
     [Display(Name = "Ücret (₺)")]

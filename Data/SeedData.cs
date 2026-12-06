@@ -17,6 +17,9 @@ public static class SeedData
         // Ödevde Admin "ogrencinumarasi@sakarya.edu.tr / sau"; iki öğrenci numarası için de hesap açılır.
         await AdminEkleAsync(kullaniciYoneticisi, "G231210066@sakarya.edu.tr", "Şahin Bağcı");
         await AdminEkleAsync(kullaniciYoneticisi, "G231210082@sakarya.edu.tr", "Ebubekir Doğan");
+
+        // Klinik, hizmetler, uzmanlıklar ve 1 veteriner (roller hazır olduktan sonra).
+        await KlinikSeed.BaslatAsync(servisler);
     }
 
     private static async Task RolleriEkleAsync(RoleManager<IdentityRole> rolYoneticisi)

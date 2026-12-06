@@ -55,12 +55,15 @@ public class KlinikService : IKlinikService
         if (klinik == null)
             return IslemSonucu.Basarisiz("Klinik bulunamadı.");
 
-        // Klinik silinince hizmetleri ve veterinerleri de silinir (cascade).
-        // Bunlardan birinin randevusu varsa randevular bozulmasın diye silme engellenir.
-        bool randevuVar = await _db.Randevular.AnyAsync(r =>
-            r.Hizmet!.KlinikId == id || r.Veteriner!.KlinikId == id);
-        if (randevuVar)
-            return IslemSonucu.Basarisiz("Bu kliniğin hizmetlerine veya veterinerlerine ait randevular var; klinik silinemez.");
+        // Klinik silinince hizmetleri de silinir (cascade).
+        // Hizmetlerden birinin randevusu varsa randevular bozulmasın diye silme engellenir.
+        if (await _db.Randevular.AnyAsync(r => r.Hizmet!.KlinikId == id))
+            return IslemSonucu.Basarisiz("Bu kliniğin hizmetlerine ait randevular var; klinik silinemez.");
+
+        // Veterinerler cascade ile silinseydi giriş hesapları sahipsiz kalırdı.
+        // Bu yüzden önce veterinerler (hesaplarıyla birlikte) Veterinerler sayfasından silinmeli.
+        if (await _db.Veterinerler.AnyAsync(v => v.KlinikId == id))
+            return IslemSonucu.Basarisiz("Bu kliniğe kayıtlı veterinerler var; önce veterinerleri silin.");
 
         _db.Klinikler.Remove(klinik);
         await _db.SaveChangesAsync();
@@ -96,6 +99,16 @@ public class KlinikService : IKlinikService
         var saat = await _db.CalismaSaatleri.FirstOrDefaultAsync(c => c.Id == id && c.KlinikId == klinikId);
         if (saat == null)
             return IslemSonucu.Basarisiz("Çalışma saati bulunamadı.");
+
+        // Veterinerlerin müsaitliği kliniğin çalışma saatleri içinde olmalı.
+        // Bu aralığa denk gelen bir müsaitlik varsa, saat silinince müsaitlik açıkta kalırdı.
+        bool musaitlikVar = await _db.VeterinerMusaitlikleri.AnyAsync(m =>
+            m.Veteriner!.KlinikId == klinikId &&
+            m.Gun == saat.Gun &&
+            m.Baslangic < saat.Bitis &&
+            saat.Baslangic < m.Bitis);
+        if (musaitlikVar)
+            return IslemSonucu.Basarisiz("Bu saatlere denk gelen veteriner müsaitlikleri var; önce onları silin.");
 
         _db.CalismaSaatleri.Remove(saat);
         await _db.SaveChangesAsync();

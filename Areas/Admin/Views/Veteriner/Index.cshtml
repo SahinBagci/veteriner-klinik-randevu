@@ -1,0 +1,58 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Veterinerler</h2>
+    <a class="btn btn-success" asp-action="Create">+ Yeni Veteriner</a>
+</div>
+
+<partial name="_Mesajlar" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz veteriner eklenmemiş.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Klinik</th>
+                <th>E-posta</th>
+                <th>Uzmanlıklar</th>
+                <th>Hizmetler</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var veteriner in Model)
+            {
+                <tr>
+                    <td>
+                        @veteriner.AdSoyad
+                        <div class="small text-muted">@veteriner.Telefon</div>
+                    </td>
+                    <td>@veteriner.Klinik?.Ad</td>
+                    <td>@(veteriner.Kullanici?.Email ?? "-")</td>
+                    <td>
+                        @foreach (var vu in veteriner.VeterinerUzmanliklari.OrderBy(x => x.Uzmanlik!.Ad))
+                        {
+                            <span class="badge text-bg-secondary">@vu.Uzmanlik!.Ad</span>
+                        }
+                    </td>
+                    <td>@veteriner.VeterinerHizmetleri.Count hizmet</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@veteriner.Id">Müsaitlik</a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@veteriner.Id">Düzenle</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@veteriner.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Home" asp-action="Index">&larr; Admin Paneli</a>
