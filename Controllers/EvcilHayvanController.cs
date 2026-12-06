@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
+using VeterinerKlinik.ViewModels;
 
 namespace VeterinerKlinik.Controllers;
 
@@ -12,10 +13,12 @@ namespace VeterinerKlinik.Controllers;
 public class EvcilHayvanController : Controller
 {
     private readonly IEvcilHayvanService _hayvanServisi;
+    private readonly IAsiService _asiServisi;
 
-    public EvcilHayvanController(IEvcilHayvanService hayvanServisi)
+    public EvcilHayvanController(IEvcilHayvanService hayvanServisi, IAsiService asiServisi)
     {
         _hayvanServisi = hayvanServisi;
+        _asiServisi = asiServisi;
     }
 
     // Giriş yapan kullanıcının id'si (giriş çerezindeki NameIdentifier bilgisi).
@@ -32,7 +35,10 @@ public class EvcilHayvanController : Controller
         var hayvan = await _hayvanServisi.GetirAsync(id, KullaniciId);
         if (hayvan == null)
             return NotFound();
-        return View(hayvan);
+
+        // Hayvan kullanıcıya ait olduğu için takvim null dönmez.
+        var takvim = await _asiServisi.TakvimGetirAsync(id, KullaniciId);
+        return View(new EvcilHayvanDetayViewModel { Hayvan = hayvan, Takvim = takvim! });
     }
 
     [HttpGet]

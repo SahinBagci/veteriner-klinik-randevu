@@ -83,6 +83,7 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddScoped<VeterinerKlinik.Services.IKlinikService, VeterinerKlinik.Services.KlinikService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IHizmetService, VeterinerKlinik.Services.HizmetService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IEvcilHayvanService, VeterinerKlinik.Services.EvcilHayvanService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IAsiService, VeterinerKlinik.Services.AsiService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IUzmanlikService, VeterinerKlinik.Services.UzmanlikService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IVeterinerService, VeterinerKlinik.Services.VeterinerService>();
 

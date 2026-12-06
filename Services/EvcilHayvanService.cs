@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Dtos;
@@ -8,8 +7,6 @@ namespace VeterinerKlinik.Services;
 
 public class EvcilHayvanService : IEvcilHayvanService
 {
-    private static readonly CultureInfo Turkce = new("tr-TR");
-
     private readonly ApplicationDbContext _db;
 
     public EvcilHayvanService(ApplicationDbContext db)
@@ -41,7 +38,7 @@ public class EvcilHayvanService : IEvcilHayvanService
         var hayvanlar = await _db.EvcilHayvanlar
             .Where(h => h.SahipId == kullaniciId)
             .ToListAsync();
-        return hayvanlar.FirstOrDefault(h => AdlarAyni(h.Ad, ad));
+        return hayvanlar.FirstOrDefault(h => TurkceMetin.AyniMi(h.Ad, ad));
     }
 
     public async Task<IslemSonucu> EkleAsync(EvcilHayvan hayvan, string kullaniciId)
@@ -111,13 +108,9 @@ public class EvcilHayvanService : IEvcilHayvanService
             .Where(h => h.SahipId == hayvan.SahipId && h.Id != hayvan.Id)
             .Select(h => h.Ad)
             .ToListAsync();
-        if (digerAdlar.Any(a => AdlarAyni(a, hayvan.Ad)))
+        if (digerAdlar.Any(a => TurkceMetin.AyniMi(a, hayvan.Ad)))
             return "Bu adla kayıtlı bir hayvanınız zaten var.";
 
         return null;
     }
-
-    // "pamuk " ile "Pamuk", "MİNNOŞ" ile "minnoş" aynı sayılır.
-    private static bool AdlarAyni(string a, string b) =>
-        string.Compare(a.Trim(), b.Trim(), Turkce, CompareOptions.IgnoreCase) == 0;
 }
