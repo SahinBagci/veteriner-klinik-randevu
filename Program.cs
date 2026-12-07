@@ -87,6 +87,8 @@ builder.Services.AddScoped<VeterinerKlinik.Services.IAsiService, VeterinerKlinik
 builder.Services.AddScoped<VeterinerKlinik.Services.IUzmanlikService, VeterinerKlinik.Services.UzmanlikService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IVeterinerService, VeterinerKlinik.Services.VeterinerService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IRandevuService, VeterinerKlinik.Services.RandevuService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IOzetService, VeterinerKlinik.Services.OzetService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IKullaniciService, VeterinerKlinik.Services.KullaniciService>();
 
 var app = builder.Build();
 

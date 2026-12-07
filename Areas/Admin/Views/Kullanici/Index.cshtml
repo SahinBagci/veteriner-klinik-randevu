@@ -1,0 +1,58 @@
+@model List<VeterinerKlinik.Dtos.KullaniciListeDto>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var seciliRol = ViewData["SeciliRol"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Kullanıcılar</h2>
+
+    @* Rol filtresi: seçim değişince form GET ile gönderilir (?rol=...) *@
+    <form method="get" class="d-flex gap-2">
+        <select name="rol" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm roller</option>
+            <option value="@Roller.Admin" selected="@(seciliRol == Roller.Admin)">Admin</option>
+            <option value="@Roller.Veteriner" selected="@(seciliRol == Roller.Veteriner)">Veteriner</option>
+            <option value="@Roller.Uye" selected="@(seciliRol == Roller.Uye)">Üye</option>
+        </select>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Bu rolde kullanıcı yok.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Rol</th>
+                <th class="text-end">Hayvan</th>
+                <th class="text-center">MCP Anahtarı</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kullanici in Model)
+            {
+                <tr>
+                    <td>@kullanici.AdSoyad</td>
+                    <td>@kullanici.Email</td>
+                    <td>
+                        @foreach (var rol in kullanici.Roller)
+                        {
+                            <span class="badge text-bg-secondary">@rol</span>
+                        }
+                    </td>
+                    <td class="text-end">@kullanici.HayvanSayisi</td>
+                    <td class="text-center">@(kullanici.McpAnahtariVar ? "Var" : "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="text-muted small">@Model.Count kullanıcı</p>
+}
+
+<a asp-controller="Home" asp-action="Index">&larr; Admin Paneli</a>

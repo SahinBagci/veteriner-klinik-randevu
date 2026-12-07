@@ -1,10 +1,54 @@
+@model VeterinerKlinik.Dtos.YonetimOzetiDto
 @{
     ViewData["Title"] = "Admin Paneli";
 }
 
 <h2 class="mb-4">Admin Paneli</h2>
 
+@* Özet sayılar *@
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="fs-3 fw-bold">@Model.UyeSayisi</div><div class="text-muted small">Üye</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="fs-3 fw-bold">@Model.VeterinerSayisi</div><div class="text-muted small">Veteriner</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="fs-3 fw-bold">@Model.HayvanSayisi</div><div class="text-muted small">Evcil Hayvan</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-warning"><div class="card-body">
+            <div class="fs-3 fw-bold text-warning">@Model.BekleyenRandevuSayisi</div><div class="text-muted small">Onay Bekleyen</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="fs-3 fw-bold">@Model.BugunkuRandevuSayisi</div><div class="text-muted small">Bugünkü Randevu</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="fs-3 fw-bold">@Model.ToplamRandevuSayisi</div><div class="text-muted small">Toplam Randevu</div>
+        </div></div>
+    </div>
+</div>
+
 <div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Kullanıcılar</h5>
+                <p class="card-text">Tüm hesaplar, rolleri ve hayvan sayıları.</p>
+                <a class="btn btn-success" asp-area="Admin" asp-controller="Kullanici" asp-action="Index">Kullanıcıları Gör</a>
+            </div>
+        </div>
+    </div>
     <div class="col-md-4">
         <div class="card h-100 shadow-sm">
             <div class="card-body">
