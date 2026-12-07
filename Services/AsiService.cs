@@ -57,12 +57,12 @@ public class AsiService : IAsiService
     public async Task<IslemSonucu> EkleAsync(AsiKaydi kayit, string kullaniciId)
     {
         // Hayvan id'si formdan gelir; kullanıcıya ait olduğu burada kontrol edilir.
-        bool hayvanKendisinin = await _db.EvcilHayvanlar
-            .AnyAsync(h => h.Id == kayit.EvcilHayvanId && h.SahipId == kullaniciId);
-        if (!hayvanKendisinin)
+        var hayvan = await _db.EvcilHayvanlar
+            .FirstOrDefaultAsync(h => h.Id == kayit.EvcilHayvanId && h.SahipId == kullaniciId);
+        if (hayvan == null)
             return IslemSonucu.Basarisiz("Hayvan bulunamadı.");
 
-        var hata = KontrolEt(kayit);
+        var hata = KontrolEt(kayit, hayvan.DogumTarihi);
         if (hata != null)
             return IslemSonucu.Basarisiz(hata);
 
@@ -77,7 +77,7 @@ public class AsiService : IAsiService
         if (mevcut == null)
             return IslemSonucu.Basarisiz("Aşı kaydı bulunamadı.");
 
-        var hata = KontrolEt(kayit);
+        var hata = KontrolEt(kayit, mevcut.EvcilHayvan!.DogumTarihi);
         if (hata != null)
             return IslemSonucu.Basarisiz(hata);
 
@@ -101,12 +101,15 @@ public class AsiService : IAsiService
     }
 
     // Ekleme ve güncellemede ortak kontroller. Sorun yoksa null döner.
-    private static string? KontrolEt(AsiKaydi kayit)
+    private static string? KontrolEt(AsiKaydi kayit, DateOnly dogumTarihi)
     {
         kayit.AsiAdi = kayit.AsiAdi.Trim();
 
         if (kayit.YapildigiTarih > DateOnly.FromDateTime(DateTime.Now))
             return "Yapıldığı tarih bugünden sonra olamaz; yalnızca yapılmış aşılar kaydedilir.";
+
+        if (kayit.YapildigiTarih < dogumTarihi)
+            return $"Yapıldığı tarih, hayvanın doğum tarihinden ({dogumTarihi:dd.MM.yyyy}) önce olamaz.";
 
         if (kayit.SonrakiDozTarihi != null && kayit.SonrakiDozTarihi <= kayit.YapildigiTarih)
             return "Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır.";

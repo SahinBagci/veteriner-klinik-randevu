@@ -1,0 +1,27 @@
+using VeterinerKlinik.Dtos;
+
+namespace VeterinerKlinik.Services;
+
+// Randevu iş kuralları: müsaitlik ve çakışma kontrolü, uygun saatler, durum değişiklikleri.
+// MVC, API ve MCP aynı metotları kullanır. kullaniciId giriş yapan kullanıcının Identity id'sidir;
+// her metot yetkiyi kendisi kontrol eder (sahip, ilgili veteriner veya Admin).
+public interface IRandevuService
+{
+    // Üye kendi hayvanı için randevu alır; randevu "Bekliyor" olarak oluşur.
+    Task<IslemSonucu> OlusturAsync(RandevuOlusturDto istek, string kullaniciId);
+
+    // Hizmetin o gün boş olan saatleri (30 dakikalık adımlarla). veterinerId verilirse yalnızca o hekim.
+    Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null);
+
+    Task<List<RandevuDto>> KullaniciRandevulariAsync(string kullaniciId);        // üyenin hayvanlarının randevuları
+    Task<List<RandevuDto>> VeterinerRandevulariAsync(string veterinerKullaniciId); // giriş yapan veterinerin randevuları
+    Task<List<RandevuDto>> TumuAsync();                                          // Admin için hepsi
+
+    // Sahibi, ilgili veteriner veya Admin görebilir; diğerleri için null.
+    Task<RandevuDto?> GetirAsync(int id, string kullaniciId);
+
+    Task<IslemSonucu> OnaylaAsync(int id, string kullaniciId);                   // Admin veya ilgili veteriner
+    Task<IslemSonucu> ReddetAsync(int id, string kullaniciId, string? neden);    // Admin veya ilgili veteriner
+    Task<IslemSonucu> IptalEtAsync(int id, string kullaniciId);                  // hayvanın sahibi
+    Task<IslemSonucu> TamamlaAsync(int id, string kullaniciId);                  // ilgili veteriner
+}
