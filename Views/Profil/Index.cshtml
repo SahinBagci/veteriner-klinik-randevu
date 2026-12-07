@@ -1,0 +1,65 @@
+@model VeterinerKlinik.Dtos.ProfilDto
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<h2 class="mb-3">Profilim</h2>
+
+<partial name="~/Areas/Admin/Views/Shared/_Mesajlar.cshtml" />
+
+<dl class="row">
+    <dt class="col-sm-3">Ad Soyad</dt>
+    <dd class="col-sm-9">@Model.AdSoyad</dd>
+    <dt class="col-sm-3">E-posta</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Rol</dt>
+    <dd class="col-sm-9">@string.Join(", ", Model.Roller)</dd>
+</dl>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">MCP / API Erişim Anahtarı</h5>
+        <p class="card-text text-muted">
+            Yapay zekâ asistanı (MCP) veya REST API, bu anahtarla sizin adınıza istek yapar ve
+            yalnızca sizin verilerinizi görür. İstekte şu başlıkla gönderilir:
+            <code>Authorization: Bearer &lt;anahtar&gt;</code>. Anahtarı kimseyle paylaşmayın.
+        </p>
+
+        @if (Model.McpAnahtari == null)
+        {
+            <p>Henüz bir anahtarınız yok.</p>
+            <form asp-action="AnahtarUret" method="post">
+                <button type="submit" class="btn btn-success">Anahtar Oluştur</button>
+            </form>
+        }
+        else
+        {
+            <div class="input-group mb-3">
+                <input id="mcpAnahtari" type="text" class="form-control font-monospace" value="@Model.McpAnahtari" readonly />
+                <button id="kopyala" type="button" class="btn btn-outline-secondary">Kopyala</button>
+            </div>
+
+            <div class="d-flex gap-2">
+                <form asp-action="AnahtarUret" method="post"
+                      onsubmit="return confirm('Eski anahtar çalışmayı durduracak. Devam edilsin mi?');">
+                    <button type="submit" class="btn btn-outline-primary">Yeniden Oluştur</button>
+                </form>
+                <form asp-action="AnahtarSil" method="post"
+                      onsubmit="return confirm('Anahtar silinecek, MCP ve API erişimi kapanacak. Devam edilsin mi?');">
+                    <button type="submit" class="btn btn-outline-danger">Sil</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Anahtarı panoya kopyalar.
+        $("#kopyala").on("click", function () {
+            navigator.clipboard.writeText($("#mcpAnahtari").val()).then(function () {
+                $("#kopyala").text("Kopyalandı");
+            });
+        });
+    </script>
+}

@@ -44,12 +44,12 @@
                         }
                     </ul>
 
-                    @* Sağ taraf: girişsiz kullanıcıya Giriş/Kayıt, giriş yapmışa e-posta ve Çıkış *@
+                    @* Sağ taraf: girişsiz kullanıcıya Giriş/Kayıt, giriş yapmışa profil bağlantısı (e-posta) ve Çıkış *@
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-2">@User.Identity.Name</span>
+                                <a class="nav-link me-2" asp-area="" asp-controller="Profil" asp-action="Index">@User.Identity.Name</a>
                             </li>
                             <li class="nav-item">
                                 @* Çıkış POST formu; asp-action tag helper'ı anti-forgery token'ı otomatik ekler *@
