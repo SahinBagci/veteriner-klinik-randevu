@@ -1,0 +1,110 @@
+@model VeterinerPaneliViewModel
+@using VeterinerKlinik.Services
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+    var durumlar = Enum.GetValues<RandevuDurumu>();
+
+    // Durum rozetinin rengi
+    string RozetRengi(RandevuDurumu d) => d switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-primary",
+        RandevuDurumu.Tamamlandi => "bg-success",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<h2 class="mb-1">Veteriner Paneli</h2>
+<p class="text-muted">
+    @(Model.AdminMi ? "Admin olarak bütün randevuları görüyorsunuz." : "Size ait randevular.")
+    Onay bekleyen randevuları onaylayabilir veya reddedebilir, onaylanmış randevuları tamamlayabilirsiniz.
+</p>
+
+<partial name="~/Areas/Admin/Views/Shared/_Mesajlar.cshtml" />
+
+@* Durum filtresi: ?durum=... (GET); parantez içinde o durumdaki randevu sayısı *@
+<div class="btn-group flex-wrap mb-3" role="group" aria-label="Durum filtresi">
+    <a asp-action="Index" class="btn btn-outline-secondary @(Model.SeciliDurum == null ? "active" : "")">
+        Tümü (@Model.ToplamSayi)
+    </a>
+    @foreach (var d in durumlar)
+    {
+        <a asp-action="Index" asp-route-durum="@d"
+           class="btn btn-outline-secondary @(Model.SeciliDurum == d ? "active" : "")">
+            @RandevuService.DurumAdi(d) (@Model.DurumSayilari.GetValueOrDefault(d))
+        </a>
+    }
+</div>
+
+@if (Model.Randevular.Count == 0)
+{
+    <div class="alert alert-info">Gösterilecek randevu yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Sahibi</th>
+                    <th>Hizmet</th>
+                    @if (Model.AdminMi)
+                    {
+                        <th>Veteriner</th>
+                    }
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Randevular)
+                {
+                    <tr>
+                        <td>
+                            @r.Baslangic.ToString("dd.MM.yyyy")<br />
+                            <small class="text-muted">@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm") (@r.SureDakika dk)</small>
+                        </td>
+                        <td>@r.HayvanAdi</td>
+                        <td>@r.SahipAdi</td>
+                        <td>@r.HizmetAdi</td>
+                        @if (Model.AdminMi)
+                        {
+                            <td>@r.VeterinerAdi</td>
+                        }
+                        <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+                        <td>
+                            <span class="badge @RozetRengi(r.Durum)">@r.DurumAdi</span>
+                            @if (!string.IsNullOrEmpty(r.RedNedeni))
+                            {
+                                <br /><small class="text-muted">@r.RedNedeni</small>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @* Düğmeler yalnızca geçerli durumda gösterilir; servis yine de durumu kontrol eder *@
+                            @if (r.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" asp-route-durum="@Model.SeciliDurum"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                                <a asp-action="Reddet" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Reddet</a>
+                            }
+                            else if (r.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-action="Tamamla" asp-route-id="@r.Id" asp-route-durum="@Model.SeciliDurum"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Randevu tamamlandı olarak işaretlensin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-primary">Tamamla</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
