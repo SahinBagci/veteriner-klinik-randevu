@@ -72,10 +72,30 @@ builder.Services.AddControllersWithViews(options =>
     // Bu mesaja alan adı değil girilen değer gelir; o yüzden alan adı kullanılmaz.
     mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
     mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+    // Action parametreleri için ayrı hazır mesajlar var (ör. API'de ?tarih=abc).
+    mesajlar.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
+    mesajlar.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
+    mesajlar.SetNonPropertyValueMustBeANumberAccessor(() => "Bir sayı girin.");
 
     // Ondalık sayılar (ücret, kilo) Türkçe biçime göre okunur: "450,50" geçerli, "450.50" geçersiz.
     // Listenin başına eklenir ki MVC'nin varsayılan sayı okuyucusundan önce çalışsın.
     options.ModelBinderProviders.Insert(0, new VeterinerKlinik.ModelBinders.TurkceDecimalBinderProvider());
+})
+.ConfigureApiBehaviorOptions(options =>
+{
+    // API'de hatalı parametre (ör. tarih=abc) gelince [ApiController] otomatik 400 döner.
+    // Gövde, diğer API hatalarıyla aynı biçimde olsun: { "hata": "tarih: 'abc' değeri geçerli değil." }
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var ilk = context.ModelState
+            .Where(kayit => kayit.Value!.Errors.Count > 0)
+            .Select(kayit => new { Parametre = kayit.Key, Mesaj = kayit.Value!.Errors[0].ErrorMessage })
+            .FirstOrDefault();
+        string metin = ilk == null ? "İstek geçersiz."
+            : string.IsNullOrEmpty(ilk.Parametre) ? ilk.Mesaj
+            : $"{ilk.Parametre}: {ilk.Mesaj}";
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new VeterinerKlinik.Dtos.ApiHataDto(metin));
+    };
 });
 
 // Servis katmanı: iş kuralları burada. MVC, API ve MCP aynı servisleri kullanır.

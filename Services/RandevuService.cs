@@ -10,8 +10,8 @@ public class RandevuService : IRandevuService
     // Uygun saatler bu aralıkla listelenir: 09:00, 09:30, 10:00 ...
     private const int SaatAdimiDakika = 30;
 
-    // En fazla bu kadar gün sonrasına randevu alınabilir.
-    private const int EnUzakGun = 90;
+    // En fazla bu kadar gün sonrasına randevu alınabilir. API de tarihi bu sınırla kontrol eder.
+    public const int EnUzakGun = 90;
 
     // Hekimin ve hayvanın takvimini dolduran durumlar. Reddedilen, iptal edilen ve
     // tamamlanan randevular saati boşaltır.
@@ -121,6 +121,28 @@ public class RandevuService : IRandevuService
         }
 
         return sonuc.OrderBy(s => s.Baslangic).ThenBy(s => s.VeterinerAdi).ToList();
+    }
+
+    public async Task<List<UygunVeterinerDto>> UygunVeterinerleriGetirAsync(int hizmetId, DateOnly tarih)
+    {
+        // Boş saatler aynı kurallarla bulunur, sonra LINQ ile hekime göre gruplanır.
+        // Boş saati olmayan hekim listede yer almaz.
+        var saatler = await UygunSaatleriGetirAsync(hizmetId, tarih);
+        var hekimIdleri = saatler.Select(s => s.VeterinerId).Distinct().ToList();
+
+        var klinikAdlari = await _db.Veterinerler
+            .Where(v => hekimIdleri.Contains(v.Id))
+            .ToDictionaryAsync(v => v.Id, v => v.Klinik!.Ad);
+
+        return saatler
+            .GroupBy(s => new { s.VeterinerId, s.VeterinerAdi })
+            .OrderBy(g => g.Key.VeterinerAdi)
+            .Select(g => new UygunVeterinerDto(
+                g.Key.VeterinerId,
+                g.Key.VeterinerAdi,
+                klinikAdlari[g.Key.VeterinerId],
+                g.OrderBy(s => s.Baslangic).Select(s => s.Baslangic.ToString("HH:mm")).ToList()))
+            .ToList();
     }
 
     public Task<List<RandevuDto>> KullaniciRandevulariAsync(string kullaniciId)

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Dtos;
 using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Services;
@@ -26,6 +27,24 @@ public class VeterinerService : IVeterinerService
             .Include(v => v.VeterinerUzmanliklari).ThenInclude(vu => vu.Uzmanlik)
             .Include(v => v.VeterinerHizmetleri).ThenInclude(vh => vh.Hizmet)
             .OrderBy(v => v.AdSoyad)
+            .ToListAsync();
+    }
+
+    public Task<List<VeterinerDto>> DtoListesiAsync()
+    {
+        // Select ile yalnızca gereken alanlar okunur; EF bunu tek SQL sorgusuna çevirir.
+        return _db.Veterinerler
+            .OrderBy(v => v.AdSoyad)
+            .Select(v => new VeterinerDto(
+                v.Id,
+                v.AdSoyad,
+                v.KlinikId,
+                v.Klinik!.Ad,
+                v.VeterinerUzmanliklari.Select(vu => vu.Uzmanlik!.Ad).OrderBy(ad => ad).ToList(),
+                v.VeterinerHizmetleri
+                    .OrderBy(vh => vh.Hizmet!.Ad)
+                    .Select(vh => new HizmetOzetDto(vh.HizmetId, vh.Hizmet!.Ad, vh.Hizmet.SureDakika, vh.Hizmet.Ucret))
+                    .ToList()))
             .ToListAsync();
     }
 
@@ -165,6 +184,11 @@ public class VeterinerService : IVeterinerService
         if (await _db.Randevular.AnyAsync(r => r.VeterinerId == id))
             return IslemSonucu.Basarisiz("Bu veterinere ait randevular var; veteriner silinemez.");
 
+        // Hesabına kayıtlı hayvan varsa hesap silinemez (hayvanın sahibi o hesaptır).
+        // Kontrol edilmeseydi veritabanı silmeyi reddeder ve kullanıcı hata sayfası görürdü.
+        if (veteriner.KullaniciId != null && await _db.EvcilHayvanlar.AnyAsync(h => h.SahipId == veteriner.KullaniciId))
+            return IslemSonucu.Basarisiz("Bu veterinerin hesabına kayıtlı hayvanlar var; veteriner silinemez.");
+
         await using var islem = await _db.Database.BeginTransactionAsync();
 
         // Uzmanlık, hizmet ve müsaitlik kayıtları veterinerle birlikte silinir (cascade).
@@ -176,7 +200,12 @@ public class VeterinerService : IVeterinerService
         {
             var hesap = await _kullanicilar.FindByIdAsync(veteriner.KullaniciId);
             if (hesap != null)
-                await _kullanicilar.DeleteAsync(hesap);
+            {
+                // Hesap silinemezse veteriner de silinmez: transaction commit edilmeden çıkılır, geri alınır.
+                var sonuc = await _kullanicilar.DeleteAsync(hesap);
+                if (!sonuc.Succeeded)
+                    return IslemSonucu.Basarisiz("Veterinerin giriş hesabı silinemedi; veteriner silinmedi.");
+            }
         }
 
         await islem.CommitAsync();

@@ -1,3 +1,4 @@
+using VeterinerKlinik.Dtos;
 using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Services;
@@ -7,6 +8,7 @@ public interface IVeterinerService
 {
     Task<List<Veteriner>> ListeleAsync();                   // klinik, hesap, uzmanlık ve hizmetleriyle
     Task<Veteriner?> GetirAsync(int id);                    // + müsaitlik saatleri
+    Task<List<VeterinerDto>> DtoListesiAsync();             // API için: uzmanlık ve hizmet adlarıyla
 
     // Veteriner eklenirken Veteriner rolünde bir giriş hesabı da açılır.
     Task<IslemSonucu> EkleAsync(Veteriner veteriner, string email, string parola,
