@@ -1,0 +1,115 @@
+@model VeterinerKlinik.ViewModels.RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateOnly.FromDateTime(DateTime.Now);
+    // Servis en fazla 90 gün sonrasına randevu açar; tarih seçici de bu aralıkla sınırlanır.
+    var enUzak = bugun.AddDays(90);
+    // Servisin döndürdüğü neden (ör. çakışma) alan değil formun geneline ait hatadır.
+    var uyarilar = ViewData.ModelState[string.Empty]?.Errors.Select(e => e.ErrorMessage).ToList() ?? new List<string>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4">Randevu Al</h2>
+
+        @* TempData mesaj kutusu Admin alanıyla ortak *@
+        <partial name="~/Areas/Admin/Views/Shared/_Mesajlar.cshtml" />
+
+        @if (Model.Hayvanlar.Count == 0)
+        {
+            <div class="alert alert-info">
+                Randevu alabilmek için önce bir hayvan kaydetmelisiniz.
+                <a asp-controller="EvcilHayvan" asp-action="Create" class="alert-link">Hayvan ekle</a>
+            </div>
+        }
+        else if (Model.Hizmetler.Count == 0)
+        {
+            <div class="alert alert-info">Şu anda randevu alınabilecek bir hizmet yok.</div>
+        }
+        else
+        {
+            @if (uyarilar.Count > 0)
+            {
+                <div class="alert alert-warning" role="alert">
+                    <strong>Randevu alınamadı.</strong>
+                    @foreach (var uyari in uyarilar)
+                    {
+                        <div>@uyari</div>
+                    }
+                </div>
+            }
+
+            <form asp-action="Al" method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" class="form-select">
+                            <option value="">Hayvan seçin</option>
+                            @foreach (var h in Model.Hayvanlar)
+                            {
+                                <option value="@h.Id">@h.Ad (@h.Tur)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" class="form-select">
+                            <option value="">Hizmet seçin</option>
+                            @foreach (var h in Model.Hizmetler)
+                            {
+                                <option value="@h.Id">@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("#,0.##") ₺)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="HizmetId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+                               min="@bugun.ToString("yyyy-MM-dd")" max="@enUzak.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Tarih" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="VeterinerId" class="form-label"></label>
+                        @* data-hizmetler: hekimin verdiği hizmetlerin id'leri; script seçilen hizmeti vermeyenleri gizler *@
+                        <select asp-for="VeterinerId" class="form-select">
+                            <option value="">Fark etmez</option>
+                            @foreach (var v in Model.Veterinerler)
+                            {
+                                <option value="@v.Id" data-hizmetler="@string.Join(",", v.VeterinerHizmetleri.Select(vh => vh.HizmetId))">@v.AdSoyad</option>
+                            }
+                        </select>
+                        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">Uygun saatler</div>
+                    <div class="card-body" id="uygun-saatler" data-adres="@Url.Action("UygunSaatler")">
+                        <p class="text-muted mb-0">Uygun saatleri görmek için hizmet ve tarih seçin.</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Saat" class="form-label"></label>
+                        <input asp-for="Saat" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                        <span asp-validation-for="Saat" class="text-danger"></span>
+                        <div id="saat-uyari" class="form-text text-warning-emphasis fw-semibold" style="display: none"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">Randevu Al</button>
+                <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-al.js" asp-append-version="true"></script>
+}

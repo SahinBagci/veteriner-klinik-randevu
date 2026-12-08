@@ -23,5 +23,10 @@ public interface IRandevuService
     Task<IslemSonucu> OnaylaAsync(int id, string kullaniciId);                   // Admin veya ilgili veteriner
     Task<IslemSonucu> ReddetAsync(int id, string kullaniciId, string? neden);    // Admin veya ilgili veteriner
     Task<IslemSonucu> IptalEtAsync(int id, string kullaniciId);                  // hayvanın sahibi
-    Task<IslemSonucu> TamamlaAsync(int id, string kullaniciId);                  // ilgili veteriner
+    Task<IslemSonucu> TamamlaAsync(int id, string kullaniciId);                  // Admin veya ilgili veteriner; saat kontrolü yok
+
+    // Admin randevu ekranı için. Düzenleme oluşturmadaki kurallardan yeniden geçer
+    // (çakışma hesabında randevunun kendisi sayılmaz); sahiplik değil Admin rolü kontrol edilir.
+    Task<IslemSonucu> GuncelleAsync(int id, RandevuOlusturDto istek, string kullaniciId);
+    Task<IslemSonucu> SilAsync(int id, string kullaniciId);                      // yalnızca Admin
 }
