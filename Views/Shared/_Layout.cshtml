@@ -36,6 +36,12 @@
                                 <a class="nav-link" href="~/Randevu/Al">Randevu Al</a>
                             </li>
                         }
+                        @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="VeterinerPaneli" asp-action="Index">Veteriner Paneli</a>
+                            </li>
+                        }
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
