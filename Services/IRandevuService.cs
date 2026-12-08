@@ -13,6 +13,9 @@ public interface IRandevuService
     // Hizmetin o gün boş olan saatleri (30 dakikalık adımlarla). veterinerId verilirse yalnızca o hekim.
     Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null);
 
+    // O gün o hizmeti verebilen ve en az bir boş saati olan hekimler, boş saatleriyle (API ve MCP için).
+    Task<List<UygunVeterinerDto>> UygunVeterinerleriGetirAsync(int hizmetId, DateOnly tarih);
+
     Task<List<RandevuDto>> KullaniciRandevulariAsync(string kullaniciId);        // üyenin hayvanlarının randevuları
     Task<List<RandevuDto>> VeterinerRandevulariAsync(string veterinerKullaniciId); // giriş yapan veterinerin randevuları
     Task<List<RandevuDto>> TumuAsync();                                          // Admin için hepsi
