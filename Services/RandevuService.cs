@@ -329,6 +329,10 @@ public class RandevuService : IRandevuService
         if (baslangic <= DateTime.Now)
             return "Geçmiş bir saate randevu alınamaz.";
 
+        // Uygun saatler listesiyle aynı dilimler: 09:00, 09:30, 10:00 ...
+        if (baslangic.Minute % SaatAdimiDakika != 0)
+            return "Randevular yarım saatlik dilimlerle alınır (ör. 10:00, 10:30).";
+
         if (baslangic.Date > DateTime.Today.AddDays(EnUzakGun))
             return $"En fazla {EnUzakGun} gün sonrasına randevu alınabilir.";
 
