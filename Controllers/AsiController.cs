@@ -8,7 +8,8 @@ namespace VeterinerKlinik.Controllers;
 
 // Hayvan sahibinin aşı kayıtları: ekleme, düzenleme, silme. Liste hayvanın detay sayfasında.
 // Sahiplik kontrolü serviste; başkasının hayvanına veya kaydına erişimde 404 döner.
-[Authorize]
+// Yalnızca Üye rolü: hayvan kaydı hayvan sahiplerine ait; veteriner ve Admin bu sayfaları kullanmaz.
+[Authorize(Roles = Roller.Uye)]
 public class AsiController : Controller
 {
     private readonly IAsiService _asiServisi;

@@ -9,7 +9,8 @@ namespace VeterinerKlinik.Controllers;
 
 // Üyenin kendi hayvanları: listeleme, detay, ekleme, düzenleme, silme.
 // Sahiplik kontrolü serviste; controller her çağrıda giriş yapan kullanıcının id'sini verir.
-[Authorize]
+// Yalnızca Üye rolü: hayvan kaydı hayvan sahiplerine ait; veteriner ve Admin bu sayfaları kullanmaz.
+[Authorize(Roles = Roller.Uye)]
 public class EvcilHayvanController : Controller
 {
     private readonly IEvcilHayvanService _hayvanServisi;

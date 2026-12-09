@@ -14,10 +14,12 @@ namespace VeterinerKlinik.Controllers;
 public class VeterinerPaneliController : Controller
 {
     private readonly IRandevuService _randevuServisi;
+    private readonly IMuayeneNotuService _notServisi;
 
-    public VeterinerPaneliController(IRandevuService randevuServisi)
+    public VeterinerPaneliController(IRandevuService randevuServisi, IMuayeneNotuService notServisi)
     {
         _randevuServisi = randevuServisi;
+        _notServisi = notServisi;
     }
 
     private string KullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -93,6 +95,58 @@ public class VeterinerPaneliController : Controller
         if (model.Randevu == null)
             return NotFound();
         return View(model);
+    }
+
+    // Muayene notu formu: tamamlanan randevu için. Admin notu yalnızca görür.
+    [HttpGet]
+    public async Task<IActionResult> Not(int id)
+    {
+        var randevu = await _randevuServisi.GetirAsync(id, KullaniciId);
+        if (randevu == null)
+            return NotFound();
+
+        var not = await _notServisi.GetirAsync(id, KullaniciId);
+        return View(new MuayeneNotuFormViewModel
+        {
+            RandevuId = id,
+            Notlar = not?.Notlar ?? string.Empty,
+            Randevu = randevu,
+            NotVar = not != null,
+            SadeceGoruntule = User.IsInRole(Roller.Admin)
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Not([Bind("RandevuId,Notlar")] MuayeneNotuFormViewModel model)
+    {
+        if (ModelState.IsValid)
+        {
+            // Yetki ve durum kontrolü serviste: yalnızca randevunun veterineri, yalnızca tamamlanmış randevu.
+            var sonuc = await _notServisi.KaydetAsync(model.RandevuId, model.Notlar, KullaniciId);
+            if (sonuc.Basarili)
+            {
+                TempData["Mesaj"] = "Muayene notu kaydedildi.";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Hata!);
+        }
+
+        model.Randevu = await _randevuServisi.GetirAsync(model.RandevuId, KullaniciId);
+        if (model.Randevu == null)
+            return NotFound();
+        model.NotVar = model.Randevu.MuayeneNotuVar;
+        model.SadeceGoruntule = User.IsInRole(Roller.Admin);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> NotSil(int id)
+    {
+        var sonuc = await _notServisi.SilAsync(id, KullaniciId);
+        MesajYaz(sonuc, "Muayene notu silindi.");
+        return RedirectToAction(nameof(Index));
     }
 
     private void MesajYaz(IslemSonucu sonuc, string basariMesaji)

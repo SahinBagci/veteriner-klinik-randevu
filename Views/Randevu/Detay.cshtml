@@ -1,0 +1,57 @@
+@model RandevuDetayViewModel
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var r = Model.Randevu;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h2 class="mb-3">Randevu Detayı</h2>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih / Saat</dt>
+                    <dd class="col-sm-8">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm") (@r.SureDakika dk)</dd>
+                    <dt class="col-sm-4">Hayvan</dt>
+                    <dd class="col-sm-8">@r.HayvanAdi</dd>
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@r.HizmetAdi</dd>
+                    <dt class="col-sm-4">Veteriner</dt>
+                    <dd class="col-sm-8">@r.VeterinerAdi</dd>
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@r.Ucret.ToString("N2") ₺</dd>
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">@r.DurumAdi</dd>
+                    @if (!string.IsNullOrEmpty(r.RedNedeni))
+                    {
+                        <dt class="col-sm-4">Red nedeni</dt>
+                        <dd class="col-sm-8">@r.RedNedeni</dd>
+                    }
+                    <dt class="col-sm-4">Oluşturulma</dt>
+                    <dd class="col-sm-8">@r.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        @* Muayene notu: tamamlanan randevuya veteriner yazar *@
+        <h5>Muayene Notu</h5>
+        @if (Model.Not != null)
+        {
+            <div class="card">
+                <div class="card-body" style="white-space: pre-line">@Model.Not.Notlar</div>
+                <div class="card-footer text-muted small">@Model.Not.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                @(r.Durum == RandevuDurumu.Tamamlandi
+                    ? "Veteriner henüz not yazmadı."
+                    : "Muayene notu randevu tamamlandıktan sonra yazılır.")
+            </p>
+        }
+
+        <a asp-action="Index" class="btn btn-outline-secondary mt-3">Randevularım</a>
+    </div>
+</div>
