@@ -10,7 +10,11 @@
         alanında uzman veteriner hekimlerimiz veriyor. Hayvanınızı kaydedin, uygun saati seçin,
         randevunuzu birkaç adımda alın.
     </p>
-    <a class="btn btn-success btn-lg me-2" href="~/Randevu/Al">Randevu Al</a>
+    @* Randevu Al: girişsiz ziyaretçi (giriş sayfasına yönlenir) ve Üye için; veteriner ve Admin randevu almaz *@
+    @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
+    {
+        <a class="btn btn-success btn-lg me-2" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
+    }
     @if (User.Identity?.IsAuthenticated != true)
     {
         <a class="btn btn-outline-success btn-lg" asp-controller="Account" asp-action="Register">Kayıt Ol</a>

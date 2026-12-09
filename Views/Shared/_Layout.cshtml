@@ -19,21 +19,21 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="anaMenu">
-                    @* Sol taraf: sayfa bağlantıları; kullanıcıya özel sayfalar yalnızca giriş yapınca görünür *@
+                    @* Sol taraf: sayfa bağlantıları; her rol yalnızca girebileceği sayfaları görür *@
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="~/Randevu">Randevularım</a>
+                                <a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Index">Randevularım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="~/Randevu/Al">Randevu Al</a>
+                                <a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))

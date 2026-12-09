@@ -1,0 +1,79 @@
+@model List<VeterinerKlinik.Dtos.RandevuDto>
+@{
+    ViewData["Title"] = "Randevularım";
+
+    // Durum rozetinin rengi
+    string RozetRengi(RandevuDurumu d) => d switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-primary",
+        RandevuDurumu.Tamamlandi => "bg-success",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Randevularım</h2>
+    <a class="btn btn-success" asp-action="Al">+ Randevu Al</a>
+</div>
+
+<partial name="~/Areas/Admin/Views/Shared/_Mesajlar.cshtml" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz randevunuz yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    // İptal düğmesi yalnızca iptal edilebilecek randevularda; son kontrol yine serviste.
+                    bool iptalEdilebilir = (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                                           && r.Baslangic > DateTime.Now;
+                    <tr>
+                        <td>
+                            @r.Baslangic.ToString("dd.MM.yyyy")<br />
+                            <small class="text-muted">@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm")</small>
+                        </td>
+                        <td>@r.HayvanAdi</td>
+                        <td>@r.HizmetAdi</td>
+                        <td>@r.VeterinerAdi</td>
+                        <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+                        <td>
+                            <span class="badge @RozetRengi(r.Durum)">@r.DurumAdi</span>
+                            @if (r.MuayeneNotuVar)
+                            {
+                                <span class="badge bg-info text-dark">Not var</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            @if (iptalEdilebilir)
+                            {
+                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Randevu iptal edilsin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

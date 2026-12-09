@@ -101,6 +101,20 @@ else
                                     <button type="submit" class="btn btn-sm btn-primary">Tamamla</button>
                                 </form>
                             }
+                            else if (r.Durum == RandevuDurumu.Tamamlandi)
+                            {
+                                @* Veteriner not yazar/düzenler; Admin yalnızca yazılmış notu görür *@
+                                @if (!Model.AdminMi)
+                                {
+                                    <a asp-action="Not" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">
+                                        @(r.MuayeneNotuVar ? "Notu Düzenle" : "Not Yaz")
+                                    </a>
+                                }
+                                else if (r.MuayeneNotuVar)
+                                {
+                                    <a asp-action="Not" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Notu Gör</a>
+                                }
+                            }
                         </td>
                     </tr>
                 }
