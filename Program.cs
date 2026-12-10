@@ -76,6 +76,8 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
     mesajlar.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
     mesajlar.SetNonPropertyValueMustBeANumberAccessor(() => "Bir sayı girin.");
+    // API'ye gövdesiz POST gelirse.
+    mesajlar.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş; JSON gövde gönderin.");
 
     // Ondalık sayılar (ücret, kilo) Türkçe biçime göre okunur: "450,50" geçerli, "450.50" geçersiz.
     // Listenin başına eklenir ki MVC'nin varsayılan sayı okuyucusundan önce çalışsın.
@@ -87,6 +89,18 @@ builder.Services.AddControllersWithViews(options =>
     // Gövde, diğer API hatalarıyla aynı biçimde olsun: { "hata": "tarih: 'abc' değeri geçerli değil." }
     options.InvalidModelStateResponseFactory = context =>
     {
+        // JSON gövde okunamadıysa hata anahtarı "$" ile başlar ("$" bozuk JSON, "$.hizmetId" yanlış türde alan).
+        // JSON okuyucusunun mesajı İngilizce ve teknik olduğu için Türkçe bir mesaj verilir.
+        var jsonHatasi = context.ModelState.Keys.FirstOrDefault(anahtar => anahtar.StartsWith('$')
+            && context.ModelState[anahtar]!.Errors.Count > 0);
+        if (jsonHatasi != null)
+        {
+            string jsonMetni = jsonHatasi.Length > 2
+                ? $"{jsonHatasi[2..]}: değer geçerli değil (sayı veya \"2026-12-15T10:00:00\" biçiminde tarih bekleniyor)."
+                : "İstek gövdesi geçerli bir JSON değil.";
+            return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new VeterinerKlinik.Dtos.ApiHataDto(jsonMetni));
+        }
+
         var ilk = context.ModelState
             .Where(kayit => kayit.Value!.Errors.Count > 0)
             .Select(kayit => new { Parametre = kayit.Key, Mesaj = kayit.Value!.Errors[0].ErrorMessage })
@@ -110,6 +124,7 @@ builder.Services.AddScoped<VeterinerKlinik.Services.IRandevuService, VeterinerKl
 builder.Services.AddScoped<VeterinerKlinik.Services.IOzetService, VeterinerKlinik.Services.OzetService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IKullaniciService, VeterinerKlinik.Services.KullaniciService>();
 builder.Services.AddScoped<VeterinerKlinik.Services.IMuayeneNotuService, VeterinerKlinik.Services.MuayeneNotuService>();
+builder.Services.AddScoped<VeterinerKlinik.Services.IRaporService, VeterinerKlinik.Services.RaporService>();
 
 var app = builder.Build();
 
