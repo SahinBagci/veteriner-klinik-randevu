@@ -1,0 +1,88 @@
+@model AdminRandevuDuzenleViewModel
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+    var r = Model.Randevu!;
+    var bugun = DateOnly.FromDateTime(DateTime.Now);
+    // Servisin genel hatası (çakışma, müsaitlik ...) alan değil formun geneline aittir.
+    var uyarilar = ViewData.ModelState[string.Empty]?.Errors.Select(e => e.ErrorMessage).ToList() ?? new List<string>();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-3">Randevu Düzenle</h2>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Hayvan (Sahibi)</dt>
+                    <dd class="col-sm-8">@r.HayvanAdi (@r.SahipAdi)</dd>
+                    <dt class="col-sm-4">Şu anki randevu</dt>
+                    <dd class="col-sm-8">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm"), @r.HizmetAdi, @r.VeterinerAdi</dd>
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">@r.DurumAdi</dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (uyarilar.Count > 0)
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>Randevu güncellenemedi.</strong>
+                @foreach (var uyari in uyarilar)
+                {
+                    <div>@uyari</div>
+                }
+            </div>
+        }
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" class="form-select">
+                        @foreach (var h in Model.Hizmetler)
+                        {
+                            <option value="@h.Id">@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("#,0.##") ₺)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="HizmetId" class="text-danger"></span>
+                    <div class="form-text">Hizmet değişmezse randevunun kayıtlı süresi ve ücreti korunur.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" class="form-select">
+                        @foreach (var v in Model.Veterinerler)
+                        {
+                            <option value="@v.Id">@v.AdSoyad</option>
+                        }
+                    </select>
+                    <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Tarih" class="form-label"></label>
+                    <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+                           min="@bugun.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Tarih" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <input asp-for="Saat" type="time" step="1800" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                    <div class="form-text">Yarım saatlik dilimler: 10:00, 10:30 ...</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
