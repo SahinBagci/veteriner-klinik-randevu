@@ -1,0 +1,31 @@
+@model VeterinerKlinik.Dtos.RandevuDto
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+
+<h2 class="mb-3">Randevu Sil</h2>
+
+<div class="alert alert-warning">
+    Bu randevuyu silmek istediğinize emin misiniz? Varsa <strong>muayene notu da silinir</strong>.
+    Tamamlanmış bir randevu silinirse ciro raporundan da çıkar.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.Baslangic.ToString("dd.MM.yyyy HH:mm") – @Model.Bitis.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Hayvan (Sahibi)</dt>
+    <dd class="col-sm-9">@Model.HayvanAdi (@Model.SahipAdi)</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.HizmetAdi</dd>
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.VeterinerAdi</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">@Model.DurumAdi</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+</form>

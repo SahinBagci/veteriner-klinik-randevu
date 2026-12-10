@@ -35,6 +35,8 @@ public class OzetService : IOzetService
             HayvanSayisi: await _db.EvcilHayvanlar.CountAsync(),
             BekleyenRandevuSayisi: await _db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor),
             BugunkuRandevuSayisi: bugunku,
-            ToplamRandevuSayisi: await _db.Randevular.CountAsync());
+            // Ciro raporuyla aynı kural: iptal edilen ve reddedilen randevular sayılmaz.
+            ToplamRandevuSayisi: await _db.Randevular.CountAsync(r =>
+                r.Durum != RandevuDurumu.IptalEdildi && r.Durum != RandevuDurumu.Reddedildi));
     }
 }
