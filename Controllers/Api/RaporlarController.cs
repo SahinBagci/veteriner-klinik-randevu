@@ -1,16 +1,17 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Dtos;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers.Api;
 
 // REST API: Admin raporları. Girişsiz istek 401, Admin olmayan 403 alır (Program.cs'teki /api ayarı).
-// Bearer anahtar şeması 11 Aralık'ta eklenince AuthenticationSchemes buraya da yazılacak.
+// Giriş çereziyle veya Admin'in anahtarıyla (Authorization: Bearer ...) çağrılır.
 [ApiController]
 [Route("api/raporlar")]
-[Authorize(Roles = Roller.Admin)]
+[Authorize(AuthenticationSchemes = McpAnahtarHandler.CerezVeyaAnahtar, Roles = Roller.Admin)]
 public class RaporlarController : ControllerBase
 {
     private readonly IRaporService _raporServisi;

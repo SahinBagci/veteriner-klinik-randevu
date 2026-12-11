@@ -2,15 +2,16 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Dtos;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers.Api;
 
 // REST API: randevu oluşturma. Kurallar (sahiplik, müsaitlik, çakışma) MVC ile aynı RandevuService'te.
-// Girişsiz istek 401 alır. Bearer anahtar şeması 11 Aralık'ta eklenince AuthenticationSchemes buraya da yazılacak.
+// Giriş çereziyle veya profil sayfasındaki anahtarla (Authorization: Bearer ...) çağrılır; ikisi de yoksa 401.
 [ApiController]
 [Route("api/randevular")]
-[Authorize]
+[Authorize(AuthenticationSchemes = McpAnahtarHandler.CerezVeyaAnahtar)]
 public class RandevularController : ControllerBase
 {
     private readonly IRandevuService _randevuServisi;

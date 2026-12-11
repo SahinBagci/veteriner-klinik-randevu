@@ -62,6 +62,23 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// API ve MCP için ikinci kimlik doğrulama yolu: "Authorization: Bearer <kişisel anahtar>".
+// Varsayılan şema Identity'nin giriş çerezi olarak kalır; bu şema yalnızca adıyla istendiğinde çalışır.
+builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, VeterinerKlinik.Mcp.McpAnahtarHandler>(
+        VeterinerKlinik.Mcp.McpAnahtarHandler.SemaAdi, null);
+
+// /mcp ucu yalnızca anahtarla açılır (çerezle değil): anahtarsız veya geçersiz anahtarlı istek 401 alır.
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("Mcp", politika => politika
+        .AddAuthenticationSchemes(VeterinerKlinik.Mcp.McpAnahtarHandler.SemaAdi)
+        .RequireAuthenticatedUser()));
+
+// MCP sunucusu (Streamable HTTP). Durumsuz: her istek kendi kimliğiyle gelir, sunucu oturum saklamaz.
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.SessionMode = ModelContextProtocol.AspNetCore.HttpServerSessionMode.Stateless)
+    .WithTools<VeterinerKlinik.Mcp.KlinikAraclari>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     // ASP.NET'in hazır doğrulama mesajları İngilizce; formlarda Türkçe görünsün diye değiştirilir.
@@ -82,6 +99,10 @@ builder.Services.AddControllersWithViews(options =>
     // Ondalık sayılar (ücret, kilo) Türkçe biçime göre okunur: "450,50" geçerli, "450.50" geçersiz.
     // Listenin başına eklenir ki MVC'nin varsayılan sayı okuyucusundan önce çalışsın.
     options.ModelBinderProviders.Insert(0, new VeterinerKlinik.ModelBinders.TurkceDecimalBinderProvider());
+
+    // Doğrulama özniteliklerinde mesaj yazılmamışsa (ör. [StringLength(50)]) İngilizce yerine Türkçe mesaj kullanılır.
+    // Hem sunucudaki hata mesajı hem tarayıcıdaki jQuery doğrulama mesajı (data-val-*) Türkçe olur.
+    options.ModelMetadataDetailsProviders.Add(new VeterinerKlinik.ModelBinders.TurkceDogrulamaMesajlari());
 })
 .ConfigureApiBehaviorOptions(options =>
 {
@@ -147,6 +168,16 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Güvenlik başlıkları: tarayıcı dosya türünü tahmin etmez (nosniff), site başka bir sitenin
+// çerçevesi (iframe) içinde açılamaz (tıklama tuzağına karşı), başka sitelere tam adres gönderilmez.
+app.Use(async (context, sonraki) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers.XFrameOptions = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "same-origin";
+    await sonraki();
+});
+
 // Uygulama her bilgisayarda tr-TR kültürüyle çalışır: "4,5" sayı olarak okunur, tarih ve para
 // Türkçe biçimde yazılır. Desteklenen tek kültür tr-TR olduğu için tarayıcı dili bunu değiştirmez.
 // Routing'den önce gelmeli; kültür, istek controller'a ulaşmadan ayarlanır.
@@ -178,6 +209,9 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// MCP ucu: MCP Inspector'da taşıma türü "Streamable HTTP", adres http://localhost:5000/mcp,
+// başlık "Authorization: Bearer <profil sayfasındaki anahtar>".
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 
 app.Run();
 
