@@ -77,7 +77,8 @@ builder.Services.AddAuthorization(options =>
 // MCP sunucusu (Streamable HTTP). Durumsuz: her istek kendi kimliğiyle gelir, sunucu oturum saklamaz.
 builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = ModelContextProtocol.AspNetCore.HttpServerSessionMode.Stateless)
-    .WithTools<VeterinerKlinik.Mcp.KlinikAraclari>();
+    .WithTools<VeterinerKlinik.Mcp.KlinikAraclari>()
+    .WithTools<VeterinerKlinik.Mcp.HayvanAraclari>();
 
 builder.Services.AddControllersWithViews(options =>
 {
