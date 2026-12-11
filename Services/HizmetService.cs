@@ -29,6 +29,26 @@ public class HizmetService : IHizmetService
             .FirstOrDefaultAsync(h => h.Id == id);
     }
 
+    public async Task<Hizmet?> AdlaGetirAsync(string ad)
+    {
+        // Türkçe büyük/küçük harf farkı gözetilmez ("AŞI" = "aşı", "IŞIK" = "ışık"); SQLite bunu bilmediği için
+        // karşılaştırma bellekte yapılır (hizmet sayısı az).
+        var turkce = new System.Globalization.CultureInfo("tr-TR");
+        var aranan = (ad ?? string.Empty).Trim().ToLower(turkce);
+        if (aranan.Length == 0)
+            return null;
+
+        var hizmetler = await _db.Hizmetler.ToListAsync();
+        var tam = hizmetler.FirstOrDefault(h => h.Ad.ToLower(turkce) == aranan);
+        if (tam != null)
+            return tam;
+
+        // Tam eşleşme yoksa adın içinde geçen tek hizmet kabul edilir ("kısır" -> "Kısırlaştırma").
+        // Birden fazla hizmet eşleşirse hangisinin istendiği belli olmadığı için null döner.
+        var icinde = hizmetler.Where(h => h.Ad.ToLower(turkce).Contains(aranan)).ToList();
+        return icinde.Count == 1 ? icinde[0] : null;
+    }
+
     public async Task<IslemSonucu> EkleAsync(Hizmet hizmet)
     {
         var hata = await KontrolEtAsync(hizmet);

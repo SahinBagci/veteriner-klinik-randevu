@@ -130,9 +130,12 @@ public class RandevuService : IRandevuService
         var saatler = await UygunSaatleriGetirAsync(hizmetId, tarih);
         var hekimIdleri = saatler.Select(s => s.VeterinerId).Distinct().ToList();
 
+        // Önce Select: klinik adı SQL'de okunur. (ToDictionaryAsync'in seçicileri bellekte çalışır;
+        // Select olmadan Klinik yüklenmediği için null kalır.)
         var klinikAdlari = await _db.Veterinerler
             .Where(v => hekimIdleri.Contains(v.Id))
-            .ToDictionaryAsync(v => v.Id, v => v.Klinik!.Ad);
+            .Select(v => new { v.Id, KlinikAdi = v.Klinik!.Ad })
+            .ToDictionaryAsync(v => v.Id, v => v.KlinikAdi);
 
         return saatler
             .GroupBy(s => new { s.VeterinerId, s.VeterinerAdi })

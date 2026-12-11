@@ -2,16 +2,17 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Dtos;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers.Api;
 
 // REST API: giriş yapan kullanıcının hayvanları ve aşı takvimi.
 // Sahiplik kontrolü MVC ile aynı serviste; başkasının hayvanı istenirse 404 (kaydın varlığı da belli edilmez).
-// Girişsiz istek 401 alır.
+// Giriş çereziyle veya profil sayfasındaki anahtarla (Authorization: Bearer ...) çağrılır; ikisi de yoksa 401.
 [ApiController]
 [Route("api/hayvanlar")]
-[Authorize]
+[Authorize(AuthenticationSchemes = McpAnahtarHandler.CerezVeyaAnahtar)]
 public class HayvanlarController : ControllerBase
 {
     private readonly IEvcilHayvanService _hayvanServisi;
