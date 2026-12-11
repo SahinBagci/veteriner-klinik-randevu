@@ -82,8 +82,8 @@ public class KlinikAraclari
         return metin.ToString().TrimEnd();
     }
 
-    // "2026-12-15", "15.12.2026", "bugün", "yarın" kabul edilir.
-    private static DateOnly TarihiOku(string tarih)
+    // "2026-12-15", "15.12.2026", "bugün", "yarın" kabul edilir. HayvanAraclari (randevu_olustur) da kullanır.
+    internal static DateOnly TarihiOku(string tarih)
     {
         var metin = (tarih ?? string.Empty).Trim().ToLower(Turkce);
         var bugun = DateOnly.FromDateTime(DateTime.Now);
