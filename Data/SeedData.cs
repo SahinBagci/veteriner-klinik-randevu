@@ -20,6 +20,9 @@ public static class SeedData
 
         // Klinik, hizmetler, uzmanlıklar ve 1 veteriner (roller hazır olduktan sonra).
         await KlinikSeed.BaslatAsync(servisler);
+
+        // Demo üyeler, hayvanlar, aşılar ve randevular (klinik ve veteriner hazır olduktan sonra).
+        await DemoSeed.BaslatAsync(servisler);
     }
 
     private static async Task RolleriEkleAsync(RoleManager<IdentityRole> rolYoneticisi)

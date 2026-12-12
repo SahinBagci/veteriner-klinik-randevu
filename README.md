@@ -15,7 +15,38 @@ bir MCP sunucusu yer alacaktır.
 
 ## Kurulum ve Çalıştırma
 
-<!-- Ebubekir -->
+**Gereksinim:** [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Veritabanı SQLite olduğu için ayrıca bir veritabanı sunucusu kurulmaz. MCP Inspector ile denemek için ayrıca [Node.js](https://nodejs.org) gerekir.
+
+```bash
+git clone https://github.com/SahinBagci/veteriner-klinik-randevu.git
+cd veteriner-klinik-randevu
+dotnet run
+```
+
+Uygulama `http://localhost:5000` adresinde açılır.
+
+İlk çalıştırmada proje klasöründe `veteriner.db` dosyası oluşur. Migration'lar otomatik uygulanır ve aşağıdaki başlangıç verisi eklenir:
+
+- 3 rol
+- 2 Admin hesabı
+- 1 klinik (çalışma saatleriyle)
+- 5 hizmet, 4 uzmanlık
+- 1 veteriner
+- Demo veri: 2 üye, 3 hayvan, aşı kayıtları, geçmiş ve gelecek randevular, muayene notları
+
+Demo verideki tarihler uygulamanın ilk açıldığı güne göre hesaplanır. Böylece her zaman gecikmiş ve yaklaşan bir aşı, tamamlanmış ve onay bekleyen randevular bulunur.
+
+| Rol | E-posta | Parola | Not |
+| --- | --- | --- | --- |
+| Admin | `G231210066@sakarya.edu.tr` | `sau` | |
+| Admin | `G231210082@sakarya.edu.tr` | `sau` | |
+| Veteriner | `veteriner@klinik.test` | `sau` | Dr. Ayşe Yılmaz |
+| Üye | `ali@demo.test` | `sau` | Ali Veli: Pamuk (kedi) ve Karabaş (köpek) |
+| Üye | `ayse@demo.test` | `sau` | Ayşe Kaya: Işık (kedi) |
+
+Kayıt sayfasından açılan her hesap **Üye** rolündedir. Veteriner hesaplarını Admin, veteriner eklerken açar.
+
+Veritabanını baştan kurmak için uygulama kapalıyken `veteriner.db`, `veteriner.db-shm` ve `veteriner.db-wal` dosyalarını silip `dotnet run` ile yeniden başlatın.
 
 ## ER Diyagramı
 
@@ -137,7 +168,53 @@ erDiagram
 
 ## Ekran Görüntüleri
 
-<!-- Ebubekir -->
+### Ana sayfa
+
+![Ana sayfa](docs/site-ana-sayfa.png)
+
+### Hayvan sahibi (Üye)
+
+Üye kendi hayvanlarını kaydeder. Başka bir üyenin hayvanı adres çubuğunda id değiştirilerek açılamaz; `404` döner.
+
+![Hayvanlarım](docs/site-hayvanlarim.png)
+
+Hayvanın detay sayfasında aşı kayıtları bulunur. Yaklaşan aşılar en üstte gösterilir ve tarihi geçmiş dozlar "gecikti" olarak işaretlenir.
+
+![Hayvan detayı ve aşı takvimi](docs/site-asi-takvimi.png)
+
+Randevu alırken hizmet ve tarih seçilince uygun saatler hekim hekim listelenir.
+
+![Randevu alma](docs/site-randevu-al.png)
+
+Seçilen saat dolu ya da hekimin müsaitliği dışındaysa, veya hizmet süresi başka bir randevuyla çakışıyorsa, randevu alınmaz ve neden gösterilir.
+
+![Çakışma uyarısı](docs/site-cakisma-uyarisi.png)
+
+Randevularım sayfasında randevular durumlarıyla listelenir. Bekleyen veya onaylanmış randevular iptal edilebilir. Tamamlanan randevunun muayene notu detay sayfasında okunur.
+
+![Randevularım](docs/site-randevularim.png)
+
+### Veteriner paneli
+
+Veteriner yalnızca kendi randevularını görür. Bekleyen randevuyu onaylar veya nedeniyle reddeder, onaylanmış randevuyu tamamlar ve tamamlanan randevuya muayene notu yazar.
+
+![Veteriner paneli](docs/site-veteriner-paneli.png)
+
+### Admin paneli
+
+Admin ana sayfasında özet sayılar ve yönetim ekranlarının bağlantıları bulunur: klinik, hizmet, uzmanlık, veteriner, kullanıcı ve randevu.
+
+![Admin paneli](docs/site-admin-paneli.png)
+
+Admin bütün randevuları görür. Bekleyen ve onaylanmış randevuları düzenleyebilir (düzenleme de çakışma kurallarından geçer) ve randevuları silebilir.
+
+![Admin randevu yönetimi](docs/site-admin-randevular.png)
+
+### Doğrulama
+
+Formlar hem tarayıcıda (jQuery Validation) hem sunucuda (`ModelState`) doğrulanır. Ondalık sayılar Türkçe biçimde girilir (ör. `4,5`).
+
+![Form doğrulama](docs/site-dogrulama.png)
 
 ## REST API
 
