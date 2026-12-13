@@ -32,6 +32,10 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
+        // Baştaki/sondaki boşluklar atılır (" Ali Veli " -> "Ali Veli"). Yalnız boşluktan oluşan ad
+        // [Required] tarafından zaten reddedildiği için kırpılan ad boş kalmaz.
+        model.AdSoyad = model.AdSoyad.Trim();
+
         if (await _kullaniciYoneticisi.FindByEmailAsync(model.Email) != null)
         {
             ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresiyle kayıtlı bir hesap var.");
@@ -78,7 +82,12 @@ public class AccountController : Controller
         ViewData["ReturnUrl"] = returnUrl;
 
         if (!ModelState.IsValid)
+        {
+            // "Beni hatırla"ya elle geçersiz değer (ör. "abc") gönderilirse bu değer ModelState'te kalır ve
+            // checkbox yeniden çizilirken bool'a çevrilemeyip 500 verir. Kayıt silinince model değeri (false) kullanılır.
+            ModelState.Remove(nameof(model.BeniHatirla));
             return View(model);
+        }
 
         var sonuc = await _girisYoneticisi.PasswordSignInAsync(
             model.Email, model.Parola, model.BeniHatirla, lockoutOnFailure: false);
