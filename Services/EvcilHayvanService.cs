@@ -7,6 +7,9 @@ namespace VeterinerKlinik.Services;
 
 public class EvcilHayvanService : IEvcilHayvanService
 {
+    // Doğum tarihi en fazla bu kadar yıl önce olabilir (formdaki tarih seçici de aynı sınırı kullanır).
+    public const int EnFazlaYas = 50;
+
     private readonly ApplicationDbContext _db;
 
     public EvcilHayvanService(ApplicationDbContext db)
@@ -99,8 +102,13 @@ public class EvcilHayvanService : IEvcilHayvanService
         hayvan.Tur = hayvan.Tur.Trim();
         hayvan.Irk = string.IsNullOrWhiteSpace(hayvan.Irk) ? null : hayvan.Irk.Trim();
 
-        if (hayvan.DogumTarihi > DateOnly.FromDateTime(DateTime.Now))
+        var bugun = DateOnly.FromDateTime(DateTime.Now);
+        if (hayvan.DogumTarihi > bugun)
             return "Doğum tarihi bugünden sonra olamaz.";
+
+        // Alt sınır: 50 yıldan eski doğum tarihi gerçekçi değil (ör. yanlışlıkla 1800 yazılması).
+        if (hayvan.DogumTarihi < bugun.AddYears(-EnFazlaYas))
+            return "Doğum tarihi geçerli değil.";
 
         // Bir üyenin aynı adlı iki hayvanı olamaz (MCP hayvanı adıyla bulur).
         // Güncellenen kaydın kendisi hariç tutulur.
