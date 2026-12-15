@@ -2,9 +2,11 @@
     ViewData["Title"] = "Erişim Engellendi";
 }
 
-<div class="alert alert-warning">
-    <h4 class="alert-heading">Erişim engellendi</h4>
-    <p class="mb-0">Bu sayfayı görüntüleme yetkiniz yok.</p>
+<div class="card mx-auto text-center p-5 my-4" style="max-width: 560px;">
+    <div><span class="simge-kutusu kirmizi mb-3"><i class="bi bi-shield-lock"></i></span></div>
+    <h3 class="mb-2">Erişim engellendi</h3>
+    <p class="text-muted mb-4">Bu sayfayı görüntüleme yetkiniz yok.</p>
+    <div>
+        <a class="btn btn-outline-success" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+    </div>
 </div>
-
-<a class="btn btn-outline-success" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>

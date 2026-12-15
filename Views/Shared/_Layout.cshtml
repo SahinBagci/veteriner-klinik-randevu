@@ -4,73 +4,108 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Veteriner Kliniği</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-klinik mb-4">
-            <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+@{
+    // Menüde bulunulan sayfayı vurgulamak için o anki alan, controller ve action.
+    var alan = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Aktif(string c, string? a = null, string ar = "") =>
+        alan == ar && controller == c && (a == null || action == a) ? "active" : "";
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+    // Sağ üstteki kullanıcı menüsü: baş harf ve rol adı
+    var kullaniciAdi = User.Identity?.Name ?? "";
+    var basHarf = kullaniciAdi.Length > 0 ? kullaniciAdi.Substring(0, 1).ToUpper() : "?";
+    var rolAdi = User.IsInRole(Roller.Admin) ? "Admin" : User.IsInRole(Roller.Veteriner) ? "Veteriner" : "Üye";
+}
+<body class="d-flex flex-column min-vh-100">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg ust-menu py-2">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.svg" alt="" width="36" height="36" />
+                    <span>Veteriner Kliniği</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
                         aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div class="collapse navbar-collapse" id="anaMenu">
                     @* Sol taraf: sayfa bağlantıları; her rol yalnızca girebileceği sayfaları görür *@
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link @Aktif("Home")" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Ana Sayfa</a>
                         </li>
                         @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                                <a class="nav-link @Aktif("EvcilHayvan") @Aktif("Asi")" asp-area="" asp-controller="EvcilHayvan" asp-action="Index"><i class="bi bi-heart"></i>Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Index">Randevularım</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
+                                <a class="nav-link @Aktif("Randevu", "Index") @Aktif("Randevu", "Detay")" asp-area="" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check"></i>Randevularım</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="VeterinerPaneli" asp-action="Index">Veteriner Paneli</a>
+                                <a class="nav-link @Aktif("VeterinerPaneli")" asp-area="" asp-controller="VeterinerPaneli" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Veteriner Paneli</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link fw-semibold" asp-area="Admin" asp-controller="Home" asp-action="Index">Admin Paneli</a>
+                                <a class="nav-link @(alan == "Admin" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i>Admin Paneli</a>
                             </li>
                         }
                     </ul>
 
-                    @* Sağ taraf: girişsiz kullanıcıya Giriş/Kayıt, giriş yapmışa profil bağlantısı (e-posta) ve Çıkış *@
-                    <ul class="navbar-nav">
+                    @* Sağ taraf: girişsiz kullanıcıya Giriş/Kayıt; giriş yapmışa Randevu Al (Üye) ve kullanıcı menüsü *@
+                    <ul class="navbar-nav align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link me-2" asp-area="" asp-controller="Profil" asp-action="Index">@User.Identity.Name</a>
-                            </li>
-                            <li class="nav-item">
-                                @* Çıkış POST formu; asp-action tag helper'ı anti-forgery token'ı otomatik ekler *@
-                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="btn btn-light btn-sm mt-1">Çıkış</button>
-                                </form>
+                            @if (User.IsInRole(Roller.Uye))
+                            {
+                                <li class="nav-item">
+                                    <a class="btn btn-vurgu btn-sm px-3" asp-area="" asp-controller="Randevu" asp-action="Al"><i class="bi bi-plus-lg me-1"></i>Randevu Al</a>
+                                </li>
+                            }
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="kullanici-rozeti">@basHarf</span>
+                                    <span class="d-lg-none d-xl-inline">@kullaniciAdi</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li class="px-3 py-2">
+                                        <div class="fw-bold">@kullaniciAdi</div>
+                                        <div class="small text-muted">@rolAdi</div>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Profil" asp-action="Index"><i class="bi bi-person me-2"></i>Profilim</a>
+                                    </li>
+                                    <li>
+                                        @* Çıkış POST formu; asp-action tag helper'ı anti-forgery token'ı otomatik ekler *@
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Çıkış</button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş</a>
+                                <a class="nav-link @Aktif("Account", "Login")" asp-area="" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i>Giriş</a>
                             </li>
-                            <li class="nav-item ms-lg-2">
-                                <a class="btn btn-light btn-sm mt-1" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                            <li class="nav-item">
+                                <a class="btn btn-success btn-sm px-3" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                             </li>
                         }
                     </ul>
@@ -79,13 +114,55 @@
         </nav>
     </header>
 
-    <main role="main" class="container flex-grow-1 pb-4">
+    <main role="main" class="container flex-grow-1 py-4">
         @RenderBody()
     </main>
 
-    <footer class="border-top bg-light py-3 text-muted">
-        <div class="container text-center">
-            &copy; 2026 Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+    <footer class="alt-bilgi pt-5 pb-3 mt-4">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <img src="~/img/logo.svg" alt="" width="32" height="32" />
+                        <h6 class="mb-0">Veteriner Kliniği</h6>
+                    </div>
+                    <p class="small mb-0">
+                        Randevu, aşı takibi ve muayene kayıtları tek yerde.
+                        Dostlarınızın sağlığı için uzman hekimlerimiz yanınızda.
+                    </p>
+                </div>
+                <div class="col-6 col-md-3">
+                    <h6>Bağlantılar</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1"><a asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        @* Menüdeki gibi: Randevu Al yalnızca girişsiz ziyaretçi ve Üye için, Kayıt Ol yalnızca girişsiz ziyaretçi için *@
+                        @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
+                        {
+                            <li class="mb-1"><a asp-area="" asp-controller="Randevu" asp-action="Al">Randevu Al</a></li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="mb-1"><a asp-area="" asp-controller="Profil" asp-action="Index">Profilim</a></li>
+                        }
+                        else
+                        {
+                            <li class="mb-1"><a asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-6 col-md-4">
+                    <h6>Hizmetlerimiz</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1">Muayene ve aşı</li>
+                        <li class="mb-1">Kısırlaştırma ve cerrahi</li>
+                        <li class="mb-1">Diş temizliği, tıraş ve bakım</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-light opacity-25 my-4" />
+            <div class="small text-center">
+                &copy; 2026 Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+            </div>
         </div>
     </footer>
 

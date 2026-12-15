@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" role="img" aria-label="Kedi ve köpek">
+  <!-- Arka plan -->
+  <circle cx="250" cy="215" r="165" fill="#d6ebe0"/>
+  <circle cx="395" cy="95" r="38" fill="#fde3d1"/>
+  <circle cx="92" cy="110" r="22" fill="#fde3d1"/>
+
+  <!-- Süs: patiler -->
+  <g fill="#b9dcc9">
+    <circle cx="70" cy="300" r="9"/><circle cx="58" cy="284" r="4"/><circle cx="68" cy="279" r="4"/><circle cx="79" cy="281" r="4"/><circle cx="86" cy="291" r="4"/>
+    <circle cx="420" cy="300" r="9"/><circle cx="408" cy="284" r="4"/><circle cx="418" cy="279" r="4"/><circle cx="429" cy="281" r="4"/><circle cx="436" cy="291" r="4"/>
+  </g>
+
+  <!-- Kalp -->
+  <path d="M250 92c-6-12-26-12-26 4 0 12 14 20 26 30 12-10 26-18 26-30 0-16-20-16-26-4z" fill="#ee8a45"/>
+
+  <!-- Köpek: gövde -->
+  <path d="M110 380c0-70 30-110 80-110s80 40 80 110z" fill="#d9a066"/>
+  <path d="M160 380c0-40 12-62 30-62s30 22 30 62z" fill="#f3d9b8"/>
+  <!-- Köpek: tasma -->
+  <rect x="138" y="270" width="104" height="16" rx="8" fill="#1f6f50"/>
+  <circle cx="190" cy="294" r="9" fill="#f2c14e"/>
+  <!-- Köpek: kulaklar -->
+  <path d="M118 150c-24 10-30 70-8 92 14 14 30-4 30-30z" fill="#8a5a33"/>
+  <path d="M262 150c24 10 30 70 8 92-14 14-30-4-30-30z" fill="#8a5a33"/>
+  <!-- Köpek: baş -->
+  <ellipse cx="190" cy="190" rx="78" ry="80" fill="#d9a066"/>
+  <ellipse cx="190" cy="226" rx="44" ry="36" fill="#f3d9b8"/>
+  <ellipse cx="160" cy="180" rx="22" ry="20" fill="#c48a52"/>
+  <!-- Köpek: gözler -->
+  <circle cx="160" cy="182" r="9" fill="#2d2019"/>
+  <circle cx="220" cy="182" r="9" fill="#2d2019"/>
+  <circle cx="163" cy="179" r="3" fill="#fff"/>
+  <circle cx="223" cy="179" r="3" fill="#fff"/>
+  <!-- Köpek: burun, ağız, dil -->
+  <ellipse cx="190" cy="212" rx="14" ry="10" fill="#2d2019"/>
+  <path d="M190 222v10M176 236c6 6 22 6 28 0" stroke="#2d2019" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M184 240h12v10a6 6 0 0 1-12 0z" fill="#e86f6f"/>
+
+  <!-- Kedi: gövde -->
+  <path d="M268 380c0-60 26-96 70-96s70 36 70 96z" fill="#8f9ba3"/>
+  <path d="M314 380c0-34 10-52 24-52s24 18 24 52z" fill="#eef1f3"/>
+  <!-- Kedi: kuyruk -->
+  <path d="M404 370c34-6 44-40 28-62" stroke="#8f9ba3" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <!-- Kedi: kulaklar -->
+  <path d="M282 170l8-62 46 38z" fill="#8f9ba3"/>
+  <path d="M394 170l-8-62-46 38z" fill="#8f9ba3"/>
+  <path d="M292 158l5-34 24 22z" fill="#f4b6b6"/>
+  <path d="M384 158l-5-34-24 22z" fill="#f4b6b6"/>
+  <!-- Kedi: baş -->
+  <ellipse cx="338" cy="208" rx="66" ry="60" fill="#8f9ba3"/>
+  <path d="M322 152c4 10 4 20 0 28M338 148v30M354 152c-4 10-4 20 0 28" stroke="#76838b" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="338" cy="236" rx="30" ry="22" fill="#eef1f3"/>
+  <!-- Kedi: gözler -->
+  <ellipse cx="312" cy="206" rx="9" ry="11" fill="#3e8f5e"/>
+  <ellipse cx="364" cy="206" rx="9" ry="11" fill="#3e8f5e"/>
+  <ellipse cx="312" cy="207" rx="3" ry="8" fill="#1d2a22"/>
+  <ellipse cx="364" cy="207" rx="3" ry="8" fill="#1d2a22"/>
+  <!-- Kedi: burun, ağız, bıyıklar -->
+  <path d="M331 226h14l-7 8z" fill="#e88a9a"/>
+  <path d="M338 234c-2 8-12 8-14 2M338 234c2 8 12 8 14 2" stroke="#4b555b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M300 230l-34-6M300 238l-34 4M376 230l34-6M376 238l34 4" stroke="#4b555b" stroke-width="2" stroke-linecap="round"/>
+  <!-- Kedi: fular -->
+  <path d="M300 262c24 14 52 14 76 0l-6 16c-22 10-42 10-64 0z" fill="#ee8a45"/>
+</svg>

@@ -1,59 +1,144 @@
 ﻿@{
     ViewData["Title"] = "Ana Sayfa";
+    // Randevu Al: girişsiz ziyaretçi (giriş sayfasına yönlenir) ve Üye için; veteriner ve Admin randevu almaz
+    var randevuAlabilir = User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye);
 }
 
-@* Karşılama bölümü *@
-<section class="p-5 mb-4 rounded-3 karsilama">
-    <h1 class="display-5 fw-bold">Dostlarınız emin ellerde</h1>
-    <p class="lead col-lg-8">
-        Kliniğimizde muayene, aşı, kısırlaştırma, diş temizliği ve tıraş/bakım hizmetlerini
-        alanında uzman veteriner hekimlerimiz veriyor. Hayvanınızı kaydedin, uygun saati seçin,
-        randevunuzu birkaç adımda alın.
-    </p>
-    @* Randevu Al: girişsiz ziyaretçi (giriş sayfasına yönlenir) ve Üye için; veteriner ve Admin randevu almaz *@
-    @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
-    {
-        <a class="btn btn-success btn-lg me-2" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
-    }
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a class="btn btn-outline-success btn-lg" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
-    }
+@* Karşılama bölümü: solda metin ve düğmeler, sağda illüstrasyon *@
+<section class="karsilama p-4 p-lg-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <span class="etiket mb-3"><i class="bi bi-shield-check"></i> Uzman hekimler, kolay randevu</span>
+            <h1 class="display-5 mb-3">Dostlarınız <span>emin ellerde</span></h1>
+            <p class="lead text-secondary mb-4">
+                Muayene, aşı, kısırlaştırma, diş temizliği ve tıraş/bakım hizmetlerini alanında uzman
+                veteriner hekimlerimiz veriyor. Hayvanınızı kaydedin, uygun saati seçin, randevunuzu
+                birkaç adımda alın.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @if (randevuAlabilir)
+                {
+                    <a class="btn btn-vurgu btn-lg px-4" asp-controller="Randevu" asp-action="Al"><i class="bi bi-calendar-plus me-2"></i>Randevu Al</a>
+                }
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-outline-success btn-lg px-4" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                }
+            </div>
+            <ul class="ozellik-listesi d-flex flex-wrap row-gap-2 column-gap-4">
+                <li><i class="bi bi-check-circle-fill"></i> Süre ve ücret önceden belli</li>
+                <li><i class="bi bi-check-circle-fill"></i> Aşı hatırlatma</li>
+                <li><i class="bi bi-check-circle-fill"></i> Muayene notları</li>
+            </ul>
+        </div>
+        <div class="col-lg-6 text-center">
+            <img class="karsilama-gorseli" src="~/img/dostlar.svg" alt="Kedi ve köpek" width="480" height="400" />
+        </div>
+    </div>
 </section>
 
-@* Tanıtım kartları *@
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Hizmetlerimiz</h5>
-                <p class="card-text">
-                    Her hizmetin süresi ve ücreti önceden bellidir. Randevu alırken ne kadar
-                    süreceğini ve ne ödeyeceğinizi görürsünüz.
-                </p>
+@* Hizmetler *@
+<section class="mb-5">
+    <div class="bolum-basligi">
+        <small>Hizmetlerimiz</small>
+        <h3 class="mt-1">Her ihtiyaç için bir uzman</h3>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3">
+        <div class="col">
+            <div class="card h-100 kart-hover text-center p-3">
+                <div><span class="simge-kutusu mb-3"><i class="bi bi-heart-pulse"></i></span></div>
+                <h6 class="fw-bold">Muayene</h6>
+                <p class="small text-muted mb-0">Genel sağlık kontrolü ve teşhis</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 kart-hover text-center p-3">
+                <div><span class="simge-kutusu mavi mb-3"><i class="bi bi-shield-plus"></i></span></div>
+                <h6 class="fw-bold">Aşı</h6>
+                <p class="small text-muted mb-0">Aşı takvimi ve sonraki doz takibi</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 kart-hover text-center p-3">
+                <div><span class="simge-kutusu mor mb-3"><i class="bi bi-bandaid"></i></span></div>
+                <h6 class="fw-bold">Kısırlaştırma</h6>
+                <p class="small text-muted mb-0">Deneyimli cerrahi ekip</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 kart-hover text-center p-3">
+                <div><span class="simge-kutusu sari mb-3"><i class="bi bi-stars"></i></span></div>
+                <h6 class="fw-bold">Diş Temizliği</h6>
+                <p class="small text-muted mb-0">Ağız ve diş sağlığı bakımı</p>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 kart-hover text-center p-3">
+                <div><span class="simge-kutusu turuncu mb-3"><i class="bi bi-scissors"></i></span></div>
+                <h6 class="fw-bold">Tıraş ve Bakım</h6>
+                <p class="small text-muted mb-0">Tüy bakımı ve temizlik</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Uzman Hekimler</h5>
-                <p class="card-text">
-                    Küçük hayvan, egzotik hayvan, cerrahi ve dermatoloji alanlarında
-                    deneyimli hekimlerimiz hayvanınızla ilgilenir.
-                </p>
+</section>
+
+@* Nasıl çalışır: üç adım *@
+<section class="mb-5">
+    <div class="bolum-basligi">
+        <small>Nasıl çalışır?</small>
+        <h3 class="mt-1">Üç adımda randevu</h3>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="adim-no">1</span>
+                    <h5 class="mb-0">Üye olun</h5>
+                </div>
+                <p class="text-muted mb-0">Birkaç bilgiyle hesabınızı oluşturun, randevularınızı tek yerden yönetin.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="adim-no">2</span>
+                    <h5 class="mb-0">Hayvanınızı ekleyin</h5>
+                </div>
+                <p class="text-muted mb-0">Türünü, ırkını, kilosunu kaydedin; aşı geçmişini ekleyin, sonraki dozu kaçırmayın.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="adim-no">3</span>
+                    <h5 class="mb-0">Randevu alın</h5>
+                </div>
+                <p class="text-muted mb-0">Hizmeti ve tarihi seçin; yalnızca hekimin boş olduğu saatler listelenir.</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Aşı Takibi</h5>
-                <p class="card-text">
-                    Hayvanınızın aşı kayıtlarını tutun, bir sonraki dozun tarihini
-                    kaçırmayın. Muayene notlarına da randevularınızdan ulaşın.
-                </p>
+</section>
+
+@* Yapay zekâ asistanı (MCP) tanıtımı *@
+<section class="asistan-seridi p-4 p-lg-5 mb-3">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <span class="etiket mb-3"><i class="bi bi-robot"></i> Yapay zekâ asistanı desteği</span>
+            <h3 class="mb-3">Asistanınıza sorun, cevap kliniğimizden gelsin</h3>
+            <p class="mb-0 opacity-75">
+                Profil sayfanızdan kişisel erişim anahtarınızı oluşturun; yapay zekâ asistanınız
+                aşı takviminizi, boş saatleri ve hizmetleri doğrudan bu sistemden öğrenip sizin için
+                randevu talebi oluşturabilsin.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="d-flex flex-column gap-2">
+                <div class="sohbet-balonu align-self-start">Pamuk'un bir sonraki aşısı ne zaman?</div>
+                <div class="sohbet-balonu cevap align-self-end">
+                    <i class="bi bi-calendar-event text-success me-1"></i>
+                    Pamuk'un Karma aşısının sonraki dozu 15.01.2027 tarihinde.
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
