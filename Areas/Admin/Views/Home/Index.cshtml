@@ -3,95 +3,106 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<h2 class="mb-4">Admin Paneli</h2>
+<div class="mb-4">
+    <h2 class="mb-1">Admin Paneli</h2>
+    <p class="text-muted mb-0">Kliniğin genel durumu ve yönetim sayfaları.</p>
+</div>
 
 @* Özet sayılar *@
-<div class="row g-3 mb-4 text-center">
-    <div class="col-6 col-md-4 col-lg-2">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="fs-3 fw-bold">@Model.UyeSayisi</div><div class="text-muted small">Üye</div>
-        </div></div>
+<div class="row g-3 mb-5">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card ozet-karti h-100 p-3">
+            <span class="simge-kutusu mb-3"><i class="bi bi-people"></i></span>
+            <div class="sayi">@Model.UyeSayisi</div>
+            <div class="text-muted small">Üye</div>
+        </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-2">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="fs-3 fw-bold">@Model.VeterinerSayisi</div><div class="text-muted small">Veteriner</div>
-        </div></div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card ozet-karti h-100 p-3">
+            <span class="simge-kutusu mavi mb-3"><i class="bi bi-person-badge"></i></span>
+            <div class="sayi">@Model.VeterinerSayisi</div>
+            <div class="text-muted small">Veteriner</div>
+        </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-2">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="fs-3 fw-bold">@Model.HayvanSayisi</div><div class="text-muted small">Evcil Hayvan</div>
-        </div></div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card ozet-karti h-100 p-3">
+            <span class="simge-kutusu mor mb-3"><i class="bi bi-heart"></i></span>
+            <div class="sayi">@Model.HayvanSayisi</div>
+            <div class="text-muted small">Evcil Hayvan</div>
+        </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-2">
-        <div class="card shadow-sm border-warning"><div class="card-body">
-            <div class="fs-3 fw-bold text-warning">@Model.BekleyenRandevuSayisi</div><div class="text-muted small">Onay Bekleyen</div>
-        </div></div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card ozet-karti h-100 p-3 border-warning">
+            <span class="simge-kutusu sari mb-3"><i class="bi bi-hourglass-split"></i></span>
+            <div class="sayi text-warning">@Model.BekleyenRandevuSayisi</div>
+            <div class="text-muted small">Onay Bekleyen</div>
+        </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-2">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="fs-3 fw-bold">@Model.BugunkuRandevuSayisi</div><div class="text-muted small">Bugünkü Randevu</div>
-        </div></div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card ozet-karti h-100 p-3">
+            <span class="simge-kutusu turuncu mb-3"><i class="bi bi-calendar-event"></i></span>
+            <div class="sayi">@Model.BugunkuRandevuSayisi</div>
+            <div class="text-muted small">Bugünkü Randevu</div>
+        </div>
     </div>
-    <div class="col-6 col-md-4 col-lg-2">
-        <div class="card shadow-sm"><div class="card-body">
-            <div class="fs-3 fw-bold">@Model.ToplamRandevuSayisi</div><div class="text-muted small">Toplam Randevu</div>
-        </div></div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card ozet-karti h-100 p-3">
+            <span class="simge-kutusu mb-3"><i class="bi bi-calendar-check"></i></span>
+            <div class="sayi">@Model.ToplamRandevuSayisi</div>
+            <div class="text-muted small">Toplam Randevu</div>
+        </div>
     </div>
 </div>
 
+@* Yönetim sayfaları *@
+<h4 class="mb-3">Yönetim</h4>
 <div class="row g-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Randevular</h5>
-                <p class="card-text">Bütün randevular; bekleyen ve onaylanmışları düzenleme, silme.</p>
-                <a class="btn btn-success" asp-area="Admin" asp-controller="Randevu" asp-action="Index">Randevuları Yönet</a>
-            </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 kart-hover p-4">
+            <span class="simge-kutusu turuncu mb-3"><i class="bi bi-calendar2-week"></i></span>
+            <h5>Randevular</h5>
+            <p class="text-muted">Bütün randevular; bekleyen ve onaylanmışları düzenleme, silme.</p>
+            <a class="btn btn-success mt-auto align-self-start" asp-area="Admin" asp-controller="Randevu" asp-action="Index">Randevuları Yönet <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Kullanıcılar</h5>
-                <p class="card-text">Tüm hesaplar, rolleri ve hayvan sayıları.</p>
-                <a class="btn btn-success" asp-area="Admin" asp-controller="Kullanici" asp-action="Index">Kullanıcıları Gör</a>
-            </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 kart-hover p-4">
+            <span class="simge-kutusu mb-3"><i class="bi bi-people"></i></span>
+            <h5>Kullanıcılar</h5>
+            <p class="text-muted">Tüm hesaplar, rolleri ve hayvan sayıları.</p>
+            <a class="btn btn-success mt-auto align-self-start" asp-area="Admin" asp-controller="Kullanici" asp-action="Index">Kullanıcıları Gör <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Klinikler</h5>
-                <p class="card-text">Klinik bilgileri ve çalışma saatleri.</p>
-                <a class="btn btn-success" asp-area="Admin" asp-controller="Klinik" asp-action="Index">Klinikleri Yönet</a>
-            </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 kart-hover p-4">
+            <span class="simge-kutusu mavi mb-3"><i class="bi bi-hospital"></i></span>
+            <h5>Klinikler</h5>
+            <p class="text-muted">Klinik bilgileri ve çalışma saatleri.</p>
+            <a class="btn btn-success mt-auto align-self-start" asp-area="Admin" asp-controller="Klinik" asp-action="Index">Klinikleri Yönet <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Hizmetler</h5>
-                <p class="card-text">Hizmetler, süreleri ve ücretleri.</p>
-                <a class="btn btn-success" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetleri Yönet</a>
-            </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 kart-hover p-4">
+            <span class="simge-kutusu sari mb-3"><i class="bi bi-clipboard2-heart"></i></span>
+            <h5>Hizmetler</h5>
+            <p class="text-muted">Hizmetler, süreleri ve ücretleri.</p>
+            <a class="btn btn-success mt-auto align-self-start" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetleri Yönet <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Veterinerler</h5>
-                <p class="card-text">Hekimler, giriş hesapları, verdikleri hizmetler ve müsaitlik saatleri.</p>
-                <a class="btn btn-success" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerleri Yönet</a>
-            </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 kart-hover p-4">
+            <span class="simge-kutusu mor mb-3"><i class="bi bi-person-badge"></i></span>
+            <h5>Veterinerler</h5>
+            <p class="text-muted">Hekimler, giriş hesapları, verdikleri hizmetler ve müsaitlik saatleri.</p>
+            <a class="btn btn-success mt-auto align-self-start" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veterinerleri Yönet <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Uzmanlıklar</h5>
-                <p class="card-text">Küçük hayvan, egzotik, cerrahi gibi uzmanlık alanları.</p>
-                <a class="btn btn-success" asp-area="Admin" asp-controller="Uzmanlik" asp-action="Index">Uzmanlıkları Yönet</a>
-            </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 kart-hover p-4">
+            <span class="simge-kutusu kirmizi mb-3"><i class="bi bi-award"></i></span>
+            <h5>Uzmanlıklar</h5>
+            <p class="text-muted">Küçük hayvan, egzotik, cerrahi gibi uzmanlık alanları.</p>
+            <a class="btn btn-success mt-auto align-self-start" asp-area="Admin" asp-controller="Uzmanlik" asp-action="Index">Uzmanlıkları Yönet <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
     </div>
 </div>

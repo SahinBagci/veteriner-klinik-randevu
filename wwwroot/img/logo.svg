@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veteriner Kliniği">
+  <rect width="64" height="64" rx="16" fill="#1f6f50"/>
+  <g fill="#ffffff">
+    <ellipse cx="20" cy="25" rx="5" ry="6.5" transform="rotate(-18 20 25)"/>
+    <ellipse cx="28.5" cy="17.5" rx="5" ry="6.8"/>
+    <ellipse cx="39.5" cy="17.5" rx="5" ry="6.8"/>
+    <ellipse cx="47" cy="25" rx="5" ry="6.5" transform="rotate(18 47 25)"/>
+    <path d="M33.5 29c-7.5 0-14 8.5-14 14.5 0 4.5 3.5 6.5 7 6.5 3 0 4.6-1.6 7-1.6s4 1.6 7 1.6c3.5 0 7-2 7-6.5C47.5 37.5 41 29 33.5 29z"/>
+  </g>
+  <circle cx="50" cy="48" r="7" fill="#ee8a45"/>
+  <path d="M50 44.5v7M46.5 48h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
