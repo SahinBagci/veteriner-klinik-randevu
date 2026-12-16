@@ -24,34 +24,37 @@
 }
 else
 {
-    <table class="table table-hover align-middle">
-        <thead>
-            <tr>
-                <th>Ad Soyad</th>
-                <th>E-posta</th>
-                <th>Rol</th>
-                <th class="text-end">Hayvan</th>
-                <th class="text-center">MCP Anahtarı</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var kullanici in Model)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
-                    <td>@kullanici.AdSoyad</td>
-                    <td>@kullanici.Email</td>
-                    <td>
-                        @foreach (var rol in kullanici.Roller)
-                        {
-                            <span class="badge text-bg-secondary">@rol</span>
-                        }
-                    </td>
-                    <td class="text-end">@kullanici.HayvanSayisi</td>
-                    <td class="text-center">@(kullanici.McpAnahtariVar ? "Var" : "-")</td>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Rol</th>
+                    <th class="text-end">Hayvan</th>
+                    <th class="text-center">MCP Anahtarı</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var kullanici in Model)
+                {
+                    <tr>
+                        <td>@kullanici.AdSoyad</td>
+                        <td>@kullanici.Email</td>
+                        <td>
+                            @foreach (var rol in kullanici.Roller)
+                            {
+                                @* Rol adı veritabanında "Uye"; ekranda Türkçe karakterle gösterilir *@
+                            <span class="badge text-bg-secondary">@(rol == Roller.Uye ? "Üye" : rol)</span>
+                            }
+                        </td>
+                        <td class="text-end">@kullanici.HayvanSayisi</td>
+                        <td class="text-center">@(kullanici.McpAnahtariVar ? "Var" : "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
     <p class="text-muted small">@Model.Count kullanıcı</p>
 }
 

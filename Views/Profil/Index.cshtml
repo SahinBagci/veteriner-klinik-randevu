@@ -18,7 +18,8 @@
             <div>
                 @foreach (var rol in Model.Roller)
                 {
-                    <span class="badge bg-success">@rol</span>
+                    @* Rol adı veritabanında "Uye"; ekranda Türkçe karakterle gösterilir *@
+                    <span class="badge bg-success">@(rol == Roller.Uye ? "Üye" : rol)</span>
                 }
             </div>
         </div>

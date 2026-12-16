@@ -22,33 +22,35 @@
         }
         else
         {
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>Gün</th>
-                        <th>Açılış</th>
-                        <th>Kapanış</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var saat in saatler)
-                    {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
                         <tr>
-                            <td>@Gunler.Ad(saat.Gun)</td>
-                            <td>@saat.Baslangic.ToString("HH:mm")</td>
-                            <td>@saat.Bitis.ToString("HH:mm")</td>
-                            <td class="text-end">
-                                <form asp-action="CalismaSaatiSil" method="post" class="d-inline">
-                                    <input type="hidden" name="id" value="@saat.Id" />
-                                    <input type="hidden" name="klinikId" value="@Model.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                                </form>
-                            </td>
+                            <th>Gün</th>
+                            <th>Açılış</th>
+                            <th>Kapanış</th>
+                            <th></th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var saat in saatler)
+                        {
+                            <tr>
+                                <td>@Gunler.Ad(saat.Gun)</td>
+                                <td>@saat.Baslangic.ToString("HH:mm")</td>
+                                <td>@saat.Bitis.ToString("HH:mm")</td>
+                                <td class="text-end">
+                                    <form asp-action="CalismaSaatiSil" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@saat.Id" />
+                                        <input type="hidden" name="klinikId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </div>
 

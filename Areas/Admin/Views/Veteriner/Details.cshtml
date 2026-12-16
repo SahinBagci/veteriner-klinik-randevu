@@ -39,33 +39,35 @@
         }
         else
         {
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>Gün</th>
-                        <th>Başlangıç</th>
-                        <th>Bitiş</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var musaitlik in musaitlikler)
-                    {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
                         <tr>
-                            <td>@Gunler.Ad(musaitlik.Gun)</td>
-                            <td>@musaitlik.Baslangic.ToString("HH:mm")</td>
-                            <td>@musaitlik.Bitis.ToString("HH:mm")</td>
-                            <td class="text-end">
-                                <form asp-action="MusaitlikSil" method="post" class="d-inline">
-                                    <input type="hidden" name="id" value="@musaitlik.Id" />
-                                    <input type="hidden" name="veterinerId" value="@Model.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                                </form>
-                            </td>
+                            <th>Gün</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th></th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var musaitlik in musaitlikler)
+                        {
+                            <tr>
+                                <td>@Gunler.Ad(musaitlik.Gun)</td>
+                                <td>@musaitlik.Baslangic.ToString("HH:mm")</td>
+                                <td>@musaitlik.Bitis.ToString("HH:mm")</td>
+                                <td class="text-end">
+                                    <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@musaitlik.Id" />
+                                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </div>
 
