@@ -7,15 +7,17 @@
 
 ## Proje Açıklaması
 
-Bu proje, Web Programlama dersi kapsamında ASP.NET Core MVC ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir. Hayvan sahipleri evcil hayvanlarını sisteme kaydedebilecek,
-uygun saatlere randevu alabilecek ve hayvanlarının aşı geçmişini takip edebilecektir. Veteriner hekimler randevuları onaylayabilecek veya reddedebilecek ve tamamlanan muayeneler için not ekleyebilecektir.
+Bu proje, Web Programlama dersi kapsamında ASP.NET Core MVC ile geliştirilen bir veteriner kliniği randevu ve hasta takip sistemidir. Hayvan sahipleri evcil hayvanlarını sisteme kaydeder, uygun saatlere randevu alır ve hayvanlarının aşı geçmişini takip eder. Veteriner hekimler randevuları onaylar veya reddeder ve tamamlanan muayeneler için not ekler.
 
-Projede ayrıca uygun randevu saatlerini ve aşı takvimini sorgulamaya yönelik bir REST API ile yapay zekâ asistanlarının yetkileri dahilinde bu bilgileri sorgulamasını ve randevu oluşturmasını sağlayan 
-bir MCP sunucusu yer alacaktır.
+Projede ayrıca uygun randevu saatlerini ve aşı takvimini sorgulamaya yönelik bir REST API ile yapay zekâ asistanlarının yetkileri dahilinde bu bilgileri sorgulamasını ve randevu oluşturmasını sağlayan bir MCP sunucusu yer alır.
 
 ## Kurulum ve Çalıştırma
 
 **Gereksinim:** [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Veritabanı SQLite olduğu için ayrıca bir veritabanı sunucusu kurulmaz. MCP Inspector ile denemek için ayrıca [Node.js](https://nodejs.org) gerekir.
+
+Proje üç yoldan açılıp çalıştırılabilir; üçünde de uygulama `http://localhost:5000` adresinde açılır.
+
+**Terminal:**
 
 ```bash
 git clone https://github.com/SahinBagci/veteriner-klinik-randevu.git
@@ -23,7 +25,9 @@ cd veteriner-klinik-randevu
 dotnet run
 ```
 
-Uygulama `http://localhost:5000` adresinde açılır.
+**Visual Studio 2026:** `VeterinerKlinik.slnx` dosyası açılır, üstteki çalıştırma profili `http` seçiliyken F5 (hata ayıklayarak) ya da Ctrl+F5 ile başlatılır. `https` profili seçilirse ilk çalıştırmada geliştirme sertifikasına güvenilip güvenilmeyeceği sorulur. Visual Studio 2022 .NET 10'u desteklemediği için Visual Studio 2026 gerekir.
+
+**Visual Studio Code:** Proje klasörü açılır. VS Code önerilen **C# Dev Kit** eklentisini kurmayı teklif eder. Eklenti kurulduktan sonra F5 ile "Veteriner Kliniği (http://localhost:5000)" yapılandırması derleyip başlatır ve tarayıcıyı açar. Eklenti olmadan da VS Code içindeki terminalde `dotnet run` yeterlidir.
 
 İlk çalıştırmada proje klasöründe `veteriner.db` dosyası oluşur. Migration'lar otomatik uygulanır ve aşağıdaki başlangıç verisi eklenir:
 
