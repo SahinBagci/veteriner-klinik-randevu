@@ -1,0 +1,17 @@
+@model string
+@{
+    // Hayvanın türüne göre avatar (yalnızca görünüm için). Kedi ve köpek için
+    // klinik çiziminden (dostlar.svg) kesilmiş resim, diğer türler için simge kullanılır.
+    var tur = Model.Trim().ToLower(new System.Globalization.CultureInfo("tr-TR"));
+    var resim = tur.Contains("kedi") ? "kedi" : tur.Contains("köpek") ? "kopek" : null;
+    var simge = tur.Contains("kuş") ? "🐦" : tur.Contains("tavşan") ? "🐰" : "🐾";
+}
+
+@if (resim != null)
+{
+    <span class="hayvan-avatari resimli" aria-hidden="true"><img src="@Url.Content($"~/img/{resim}.svg")" alt="" /></span>
+}
+else
+{
+    <span class="hayvan-avatari" aria-hidden="true">@simge</span>
+}

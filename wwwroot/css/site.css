@@ -493,6 +493,167 @@ main > .row.justify-content-center > [class*="col-"] {
   margin-right: 0.25rem;
 }
 
+/* Kedi ve köpek için çizimli, yuvarlak avatar */
+.hayvan-avatari.resimli {
+  border-radius: 50%;
+  overflow: hidden;
+  background: none;
+  box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(21, 76, 55, 0.15);
+}
+
+.hayvan-avatari.resimli img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Aşı karnesi (hayvan detayı) ---------- */
+.asi-karnesi {
+  position: relative;
+  background: #fffdf7;
+  border: 1px solid #e6dcc4;
+  border-radius: var(--yuvarlak);
+  box-shadow: var(--golge);
+  padding-left: 14px;
+}
+
+/* Sol kenarda karne cildi */
+.asi-karnesi::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border-radius: var(--yuvarlak) 0 0 var(--yuvarlak);
+  background: repeating-linear-gradient(var(--klinik) 0 10px, var(--klinik-koyu) 10px 20px);
+}
+
+.karne-ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem 0.9rem;
+  border-bottom: 2px dashed #e6dcc4;
+}
+
+.karne-etiket {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b6a63;
+}
+
+.karne-bos {
+  padding: 1.5rem;
+  color: #5b6a63;
+}
+
+.karne-satir {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #efe7d4;
+}
+
+.karne-satir:last-child {
+  border-bottom: 0;
+}
+
+.karne-dozlar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+/* Yapılmış doz: yeşil mühür */
+.muhur,
+.sonraki-doz {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.muhur {
+  border: 3px solid var(--klinik);
+  color: var(--klinik);
+  background: radial-gradient(circle, #fff 55%, #f1f7f3 100%);
+  box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 6px rgba(31, 111, 80, 0.45);
+  transform: rotate(var(--aci, -6deg));
+  transition: transform 0.15s;
+  cursor: pointer;
+  padding: 0;
+}
+
+.muhur:hover,
+.muhur:focus-visible,
+.muhur[aria-expanded="true"] {
+  transform: rotate(0deg) scale(1.04);
+}
+
+.muhur:focus-visible {
+  outline: 3px solid var(--klinik-koyu);
+  outline-offset: 3px;
+}
+
+.muhur-kucuk {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.muhur-tarih {
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+/* Sıradaki doz: kesikli boş daire; tarihi geçtiyse kırmızı damga */
+.sonraki-doz {
+  border: 2.5px dashed #b9cfc2;
+  color: #5b6a63;
+}
+
+.sonraki-doz .muhur-tarih {
+  color: var(--yazi);
+}
+
+.sonraki-doz.gecikti {
+  border: 3px solid #b3261e;
+  color: #b3261e;
+  background: #fff5f4;
+  transform: rotate(5deg);
+}
+
+.sonraki-doz.gecikti .muhur-tarih {
+  color: #b3261e;
+}
+
+@media (max-width: 575.98px) {
+  .karne-satir {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .muhur {
+    transition: none;
+  }
+}
+
 /* ---------- Admin özet kartları ---------- */
 .ozet-karti .sayi {
   font-size: 1.8rem;
