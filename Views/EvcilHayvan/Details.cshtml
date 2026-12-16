@@ -4,17 +4,34 @@
     var takvim = Model.Takvim;
     ViewData["Title"] = hayvan.Ad;
 
-    // Türe göre simge (yalnızca görünüm için)
-    var tur = hayvan.Tur.Trim().ToLower(new System.Globalization.CultureInfo("tr-TR"));
-    var simge = tur.Contains("kedi") ? "🐱" : tur.Contains("köpek") ? "🐶" : tur.Contains("kuş") ? "🐦" : tur.Contains("tavşan") ? "🐰" : "🐾";
+    // Aşı karnesi: her aşı adı bir satır. Yapılmış dozlar eskiden yeniye mühür olarak,
+    // sıradaki doz (takvimdeki "Yaklasan") satırın sonunda boş daire olarak gösterilir.
+    // Aşı adları serviste olduğu gibi büyük/küçük harf ayırmadan gruplanır.
+    var bugun = DateOnly.FromDateTime(DateTime.Now);
+    var adKarsilastirici = StringComparer.Create(new System.Globalization.CultureInfo("tr-TR"), ignoreCase: true);
+    var satirlar = takvim.Gecmis
+        .GroupBy(a => a.AsiAdi, adKarsilastirici)
+        .Select(grup => new
+        {
+            Ad = grup.OrderByDescending(a => a.YapildigiTarih).First().AsiAdi,
+            Dozlar = grup.OrderBy(a => a.YapildigiTarih).ToList(),
+            Sonraki = takvim.Yaklasan.FirstOrDefault(y => adKarsilastirici.Equals(y.AsiAdi, grup.Key))
+        })
+        // Sıradaki dozu en yakın (gecikenler en üstte) olan aşı önce gelir
+        .OrderBy(s => s.Sonraki?.Tarih ?? DateOnly.MaxValue)
+        .ThenBy(s => s.Ad, adKarsilastirici)
+        .ToList();
+
+    // Mühürler elle basılmış gibi hafif farklı açılarda durur
+    string[] acilar = { "-7deg", "4deg", "-3deg", "6deg" };
 }
 
 <partial name="~/Areas/Admin/Views/Shared/_Mesajlar.cshtml" />
 
-@* Üst bilgi kartı: simge, ad ve temel bilgiler *@
+@* Üst bilgi kartı: avatar, ad ve temel bilgiler *@
 <div class="card p-4 mb-4">
     <div class="d-flex flex-wrap align-items-center gap-4">
-        <span class="hayvan-avatari" aria-hidden="true">@simge</span>
+        <partial name="_HayvanAvatari" model="hayvan.Tur" />
         <div class="flex-grow-1">
             <h2 class="mb-2">@hayvan.Ad</h2>
             <div class="d-flex flex-wrap gap-4 text-muted">
@@ -31,71 +48,79 @@
     </div>
 </div>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">Aşı Takvimi</h4>
-    <a class="btn btn-success btn-sm" asp-controller="Asi" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id">+ Aşı Kaydı Ekle</a>
-</div>
+<section class="asi-karnesi" aria-labelledby="karne-baslik">
+    <div class="karne-ust">
+        <div>
+            <div class="karne-etiket">Aşı Karnesi</div>
+            <h4 class="mb-0" id="karne-baslik">@hayvan.Ad · @hayvan.Tur</h4>
+        </div>
+        <a class="btn btn-success btn-sm" asp-controller="Asi" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id"><i class="bi bi-plus-lg me-1"></i>Aşı Kaydı Ekle</a>
+    </div>
 
-<div class="row g-4">
-    <div class="col-lg-5">
-        <h5>Yaklaşan Aşılar</h5>
-        @if (takvim.Yaklasan.Count == 0)
-        {
-            <div class="alert alert-info">Planlanmış bir sonraki doz yok.</div>
-        }
-        else
-        {
-            <ul class="list-group">
-                @foreach (var asi in takvim.Yaklasan)
+    @if (satirlar.Count == 0)
+    {
+        <p class="karne-bos mb-0">Henüz aşı kaydı yok. Yapılan aşıları “Aşı Kaydı Ekle” ile karneye işleyebilirsiniz.</p>
+    }
+
+    @foreach (var satir in satirlar)
+    {
+        var sonraki = satir.Sonraki;
+        var gun = sonraki == null ? 0 : sonraki.Tarih.DayNumber - bugun.DayNumber;
+
+        <div class="karne-satir">
+            <div class="karne-asi">
+                <h5 class="mb-0">@satir.Ad</h5>
+                <div class="small text-muted">@satir.Dozlar.Count doz yapıldı</div>
+                @if (sonraki == null)
                 {
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        @asi.AsiAdi
-                        @if (asi.Gecikti)
-                        {
-                            <span class="badge text-bg-danger">@asi.Tarih.ToString("dd.MM.yyyy") · gecikti</span>
-                        }
-                        else
-                        {
-                            <span class="badge text-bg-success">@asi.Tarih.ToString("dd.MM.yyyy")</span>
-                        }
-                    </li>
+                    <div class="small text-muted">Sonraki doz planlanmamış</div>
                 }
-            </ul>
-        }
-    </div>
+                else if (sonraki.Gecikti)
+                {
+                    <a class="small fw-bold text-danger" asp-controller="Randevu" asp-action="Al" asp-route-evcilHayvanId="@hayvan.Id">Randevu al &rarr;</a>
+                }
+            </div>
+            <div class="karne-dozlar">
+                @for (var i = 0; i < satir.Dozlar.Count; i++)
+                {
+                    var doz = satir.Dozlar[i];
+                    <div class="dropdown">
+                        <button type="button" class="muhur" style="--aci: @acilar[i % acilar.Length]"
+                                data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="@satir.Ad, @doz.YapildigiTarih.ToString("dd.MM.yyyy") tarihinde yapıldı. Düzenle veya sil">
+                            <span class="muhur-kucuk">Yapıldı</span>
+                            <span class="muhur-tarih">@doz.YapildigiTarih.ToString("dd.MM.yyyy")</span>
+                            <i class="bi bi-check2" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-controller="Asi" asp-action="Edit" asp-route-id="@doz.Id"><i class="bi bi-pencil me-2"></i>Düzenle</a></li>
+                            <li><a class="dropdown-item text-danger" asp-controller="Asi" asp-action="Delete" asp-route-id="@doz.Id"><i class="bi bi-trash me-2"></i>Sil</a></li>
+                        </ul>
+                    </div>
+                }
 
-    <div class="col-lg-7">
-        <h5>Aşı Geçmişi</h5>
-        @if (takvim.Gecmis.Count == 0)
-        {
-            <div class="alert alert-info">Henüz aşı kaydı yok.</div>
-        }
-        else
-        {
-            <table class="table table-sm align-middle">
-                <thead>
-                    <tr>
-                        <th>Aşı</th>
-                        <th>Yapıldığı Tarih</th>
-                        <th>Sonraki Doz</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var asi in takvim.Gecmis)
-                    {
-                        <tr>
-                            <td>@asi.AsiAdi</td>
-                            <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
-                            <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
-                            <td class="text-end">
-                                <a class="btn btn-sm btn-outline-primary" asp-controller="Asi" asp-action="Edit" asp-route-id="@asi.Id">Düzenle</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-controller="Asi" asp-action="Delete" asp-route-id="@asi.Id">Sil</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-    </div>
-</div>
+                @if (sonraki != null && sonraki.Gecikti)
+                {
+                    <div class="sonraki-doz gecikti">
+                        <span class="muhur-kucuk">Gecikti</span>
+                        <span class="muhur-tarih">@sonraki.Tarih.ToString("dd.MM.yyyy")</span>
+                        <span>@(-gun) gün</span>
+                    </div>
+                }
+                else if (sonraki != null)
+                {
+                    <div class="sonraki-doz">
+                        <span class="muhur-tarih">@sonraki.Tarih.ToString("dd.MM.yyyy")</span>
+                        <span>sonraki doz</span>
+                        <span>@(gun == 0 ? "bugün" : $"{gun} gün sonra")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@if (satirlar.Count > 0)
+{
+    <p class="small text-muted mt-2">Yapılan dozlar yeşil mühürle, sıradaki doz kesikli daireyle gösterilir; tarihi geçen doz kırmızıdır. Bir kaydı düzenlemek ya da silmek için mührüne tıklayın.</p>
+}

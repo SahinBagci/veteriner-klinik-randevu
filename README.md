@@ -178,9 +178,9 @@ erDiagram
 
 ![Hayvanlarım](docs/site-hayvanlarim.png)
 
-Hayvanın detay sayfasında aşı kayıtları bulunur. Yaklaşan aşılar en üstte gösterilir ve tarihi geçmiş dozlar "gecikti" olarak işaretlenir.
+Hayvanın detay sayfasında aşı kayıtları bir aşı karnesi olarak gösterilir. Her aşı bir satırdır: yapılan dozlar mühürle, sıradaki doz boş daireyle gösterilir ve tarihi geçmiş doz kırmızı "gecikti" damgasıyla işaretlenir. Bir kaydı düzenlemek ya da silmek için mührüne tıklanır.
 
-![Hayvan detayı ve aşı takvimi](docs/site-asi-takvimi.png)
+![Hayvan detayı ve aşı karnesi](docs/site-asi-takvimi.png)
 
 Randevu alırken hizmet ve tarih seçilince uygun saatler hekim hekim listelenir.
 
