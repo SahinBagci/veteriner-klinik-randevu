@@ -232,7 +232,7 @@ Bütün uçlar `/api` altındadır ve entity yerine DTO döndürür. Hata cevapl
 
 **Kimlik doğrulama.** Tarayıcıdan giriş çereziyle, tarayıcı dışından (curl, Postman, MCP) kişisel erişim anahtarıyla çağrılır. Anahtar, giriş yaptıktan sonra **Profil** sayfasındaki "Anahtar üret" düğmesiyle alınır ve `Authorization: Bearer <anahtar>` başlığıyla gönderilir. Anahtar yoksa veya yanlışsa **401**, rol yetmiyorsa **403** döner (giriş sayfasına yönlendirme yapılmaz). Yeni anahtar üretilince eskisi geçersiz olur.
 
-Aşağıdaki örnekler uygulamanın verdiği cevaplardır (uzun listeler kısaltıldı) (seed verisi: Dr. Ayşe Yılmaz, hekim no 1; Muayene, hizmet no 1).
+Aşağıdaki örnekler uygulamanın verdiği cevaplardır (uzun listeler kısaltıldı) (seed verisi: Dr. Ayşe Yılmaz, hekim no 1; Muayene, hizmet no 1). Örneklerdeki tarih ve id'ler boş bir veritabanında yapılan denemeden alındı; demo verinin tarihleri uygulamanın ilk açıldığı güne göre hesaplandığı için çalıştırıldığında birebir aynı olmaz.
 
 ### Uygun hekimler ve saatler
 
@@ -401,6 +401,8 @@ Hizmet ve hayvan adları Türkçe büyük/küçük harf farkı gözetmeden aran�
 
 ### Örnek konuşma akışı
 
+(REST örneklerinde olduğu gibi buradaki tarihler de denemeden alındı; demo veride farklı olur.)
+
 Kullanıcı: *"Pamuk'un aşısı ne zaman? 21 Aralık'ta aşı için randevu alabilir miyim?"*
 
 `asi_takvimi` `{"hayvanAdi": "pamuk"}`:
@@ -440,7 +442,7 @@ Aynı istek ikinci kez gönderilirse araç hata döner: *"Randevu oluşturulamad
 
 ### MCP Inspector'dan çağrı
 
-Veri yazan `randevu_olustur` aracı, Profil sayfasından alınan anahtarla bağlanılarak çağrıldı. Girdiler (hayvan adı küçük harfle yazıldı, hekim numarası `uygun_saatler` sonucundan):
+Görüntüler demo veriyle alındı: demo üye `ali@demo.test` ile giriş yapılıp Profil sayfasından üretilen anahtarla bağlanıldı. Veri yazan `randevu_olustur` aracının girdileri (hayvan ve hizmet adı küçük harfle yazıldı, hekim numarası `uygun_saatler` sonucundan):
 
 ![MCP Inspector: randevu_olustur girdileri](docs/mcp-randevu-olustur-girdi.png)
 
@@ -448,6 +450,6 @@ Sonuç: randevu "Onay bekliyor" durumunda oluştu ve sitede Randevularım sayfas
 
 ![MCP Inspector: randevu_olustur sonucu](docs/mcp-randevu-olustur-sonuc.png)
 
-Aynı bağlantıda `asi_takvimi` aracı (`hayvanAdi: "pamuk"`):
+Aynı bağlantıda `asi_takvimi` aracı (`hayvanAdi: "pamuk"`). Demo veride Pamuk'un kuduz aşısı gecikmiş, karma aşısı yaklaşıyor:
 
 ![MCP Inspector: asi_takvimi sonucu](docs/mcp-asi-takvimi.png)
