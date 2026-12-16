@@ -34,7 +34,7 @@
     <div class="col-6 col-md-4 col-xl-2">
         <div class="card ozet-karti h-100 p-3 border-warning">
             <span class="simge-kutusu sari mb-3"><i class="bi bi-hourglass-split"></i></span>
-            <div class="sayi text-warning">@Model.BekleyenRandevuSayisi</div>
+            <div class="sayi text-warning-emphasis">@Model.BekleyenRandevuSayisi</div>
             <div class="text-muted small">Onay Bekleyen</div>
         </div>
     </div>
@@ -49,7 +49,8 @@
         <div class="card ozet-karti h-100 p-3">
             <span class="simge-kutusu mb-3"><i class="bi bi-calendar-check"></i></span>
             <div class="sayi">@Model.ToplamRandevuSayisi</div>
-            <div class="text-muted small">Toplam Randevu</div>
+            @* Sayı serviste iptal ve reddedilenler hariç hesaplanıyor (ciro raporuyla aynı kural) *@
+            <div class="text-muted small">Aktif Randevu</div>
         </div>
     </div>
 </div>

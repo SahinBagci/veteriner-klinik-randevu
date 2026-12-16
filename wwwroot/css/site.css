@@ -27,8 +27,8 @@
   --klinik-koyu: #154c37;
   --klinik-acik: #e6f2ec;
   --klinik-cizgi: #cfe5d9;
-  --vurgu: #ee8a45;           /* sıcak turuncu: öne çıkan düğmeler, küçük süsler */
-  --vurgu-koyu: #d9722c;
+  --vurgu: #b85317;           /* koyu turuncu: öne çıkan düğmeler, küçük başlıklar (beyaz yazıyla okunur kontrast) */
+  --vurgu-koyu: #9c4512;
   --zemin: #f6f5f0;           /* krem sayfa zemini */
   --yazi: #23302b;
   --golge: 0 6px 20px rgba(21, 76, 55, 0.08);
@@ -216,7 +216,7 @@ main h2.text-center::after {
   --bs-btn-active-color: #fff;
   --bs-btn-active-bg: var(--vurgu-koyu);
   --bs-btn-active-border-color: var(--vurgu-koyu);
-  box-shadow: 0 6px 16px rgba(238, 138, 69, 0.3);
+  box-shadow: 0 6px 16px rgba(184, 83, 23, 0.25);
 }
 
 .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
